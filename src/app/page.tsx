@@ -3,7 +3,7 @@ import LandingAuth from "@/components/LandingAuth";
 import DemoButton from "@/components/DemoButton";
 import { Icon, Wordmark } from "@/components/ui";
 import { RotatingBadge, SampleRecord, StepFragment } from "@/components/landing";
-import { Audience, Impact, Problem, Solution, Technology, WhyAvalanche } from "@/components/landingStory";
+import { Audience, Impact, Problem, Solution, Technology, WhyAvalanche, RoleChooser } from "@/components/landingStory";
 
 const steps = [
   { href: "/upload", title: "Take a photo", text: "Even messy handwriting." },
@@ -37,6 +37,7 @@ function SiteHeader() {
         </Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-8 text-[0.95rem] md:flex">
           <Link href="#problem" className="hover:underline">Why SehatVault</Link>
+          <Link href="/doctor" className="hover:underline">For doctors</Link>
           <Link href="#who" className="hover:underline">Who it is for</Link>
           <Link href="#how" className="hover:underline">How it works</Link>
           <Link href="#avalanche" className="hover:underline">Avalanche</Link>
@@ -186,6 +187,7 @@ export default function Home() {
         <SiteHeader />
         <main>
           <Hero />
+          <RoleChooser />
           <Problem />
           <Solution />
           <Audience />

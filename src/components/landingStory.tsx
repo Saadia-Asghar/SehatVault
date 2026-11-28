@@ -228,3 +228,41 @@ export function WhyAvalanche() {
     </section>
   );
 }
+
+/** Ask visitors who they are and send each to the right place. */
+export function RoleChooser() {
+  const roles = [
+    {
+      icon: "user",
+      title: "I am a patient",
+      text: "Store your prescriptions and reports, search your history anytime, ask Sehat AI, and share with any doctor using one QR.",
+      href: "/login?mode=signup",
+      cta: "Create my vault",
+    },
+    {
+      icon: "briefcase",
+      title: "I am a doctor",
+      text: "Scan a patient's QR to see their shared history and documents. Register as a verified doctor to add notes.",
+      href: "/doctor",
+      cta: "Open a patient QR",
+    },
+  ];
+  return (
+    <section id="roles" aria-labelledby="roles-title" className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-8 sm:px-8">
+      <h2 id="roles-title" className="sr-only">Choose how you use SehatVault</h2>
+      <div className="grid gap-4 md:grid-cols-2">
+        {roles.map((r) => (
+          <a key={r.title} href={r.href} className="group flex flex-col gap-3 rounded-[1.5rem] border border-line bg-paper p-6 transition hover:border-cedar sm:p-8">
+            <Icon name={r.icon} className="text-3xl text-oyster-deep" />
+            <h3 className="font-display text-2xl font-bold">{r.title}</h3>
+            <p className="leading-relaxed text-oyster-deep">{r.text}</p>
+            <span className="mt-auto inline-flex items-center gap-2 pt-2 font-semibold group-hover:underline">
+              {r.cta}
+              <Icon name="arrow-right" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}

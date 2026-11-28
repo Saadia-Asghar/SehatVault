@@ -177,8 +177,14 @@ function LoginForm() {
         <Link href="/" aria-label="SehatVault home" className="self-start rounded-md">
           <Wordmark />
         </Link>
-        <div className="flex flex-col items-start gap-8">
+        <div className="flex max-w-lg flex-col items-start gap-6">
           <p className="display text-[clamp(2.4rem,4vw,3.6rem)]">Your papers,<br />your say.</p>
+          <p className="text-lg text-oyster-deep">
+            SehatVault keeps your prescriptions and reports in one place, reads them with AI, and lets any doctor see your
+            history through one QR code. Proof and permissions live on the Avalanche blockchain.
+          </p>
+          <SignInSteps />
+          <Link href="/doctor" className="text-sm font-semibold underline">Are you a doctor? Open a patient&apos;s QR here →</Link>
         </div>
         <p className="text-sm text-oyster-deep">{NOTICE_SHORT}</p>
       </aside>
@@ -192,6 +198,12 @@ function LoginForm() {
           <h1 className="display text-[2.6rem]">{heading}</h1>
           <p className="mt-2 text-cedar/80">{subtitle}</p>
         </header>
+
+        <details className="rounded-xl border border-line bg-paper p-4 text-sm lg:hidden">
+          <summary className="cursor-pointer font-semibold">What happens after I sign in?</summary>
+          <div className="mt-3"><SignInSteps /></div>
+          <Link href="/doctor" className="mt-3 inline-block font-semibold underline">Are you a doctor? Open a patient&apos;s QR →</Link>
+        </details>
 
         <section className="space-y-5">
           {mode !== "forgot" && (
@@ -346,5 +358,27 @@ function GoogleMark() {
       <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z" />
       <path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.9 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5Z" />
     </svg>
+  );
+}
+
+const SIGN_IN_STEPS = [
+  { title: "Sign in", text: "With Google or email. Your records stay private to your account." },
+  { title: "Connect your wallet", text: "Link MetaMask on the Avalanche Fuji network. Gas is sponsored, so no crypto to buy." },
+  { title: "Secured on Avalanche", text: "Every document gets a tamper-proof fingerprint on-chain, and each QR share is a contract permission you can revoke." },
+];
+
+function SignInSteps() {
+  return (
+    <ol className="space-y-3">
+      {SIGN_IN_STEPS.map((s, i) => (
+        <li key={s.title} className="flex gap-3">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-cedar text-sm font-bold">{i + 1}</span>
+          <span>
+            <span className="block font-semibold">{s.title}</span>
+            <span className="text-sm text-oyster-deep">{s.text}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
