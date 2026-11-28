@@ -84,6 +84,10 @@ export default function AppShell({ children, title }: { children: ReactNode; tit
         <div className="mt-auto space-y-4 px-2 text-sm">
           <WalletBadge wallet={wallet} />
           <div className="flex items-center gap-4 border-t border-line pt-4">
+            <Link href="/" className="flex items-center gap-1.5 text-cedar/80 hover:text-cedar">
+              <Icon name="info" />
+              About
+            </Link>
             <Link href="/privacy" className="flex items-center gap-1.5 text-cedar/80 hover:text-cedar">
               <Icon name="shield" />
               Privacy
@@ -107,6 +111,10 @@ export default function AppShell({ children, title }: { children: ReactNode; tit
               <span className="hidden sm:inline-flex">
                 <WalletBadge wallet={wallet} />
               </span>
+              <Link href="/" className="btn-ghost px-3 text-sm">
+                <Icon name="info" />
+                <span className="sr-only sm:not-sr-only">About</span>
+              </Link>
               <Link href="/privacy" className="btn-ghost px-3 text-sm">
                 <Icon name="shield" />
                 Privacy

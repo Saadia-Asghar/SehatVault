@@ -3,6 +3,7 @@ import LandingAuth from "@/components/LandingAuth";
 import DemoButton from "@/components/DemoButton";
 import { Icon, Wordmark } from "@/components/ui";
 import { RotatingBadge, SampleRecord, StepFragment } from "@/components/landing";
+import { Audience, Impact, Problem, Solution, Technology } from "@/components/landingStory";
 
 const steps = [
   { href: "/upload", title: "Take a photo", text: "Even messy handwriting." },
@@ -35,6 +36,8 @@ function SiteHeader() {
           <Wordmark compact />
         </Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-8 text-[0.95rem] md:flex">
+          <Link href="#problem" className="hover:underline">Why SehatVault</Link>
+          <Link href="#who" className="hover:underline">Who it is for</Link>
           <Link href="#how" className="hover:underline">How it works</Link>
                     <Link href="#faq" className="hover:underline">Questions</Link>
         </nav>
@@ -71,7 +74,7 @@ function Hero() {
           </span>
           <span aria-hidden="true" className="block"><Rise i={3}>in</Rise> <Rise i={4}>one</Rise> <Rise i={5} drop>place.</Rise></span>
         </h1>
-        <p className="mt-6 max-w-md text-lg text-cedar/85 sm:text-xl">Show any doctor your history with one QR code.</p>
+        <p className="mt-6 max-w-lg text-lg text-cedar/85 sm:text-xl">Scan your prescriptions and reports once. SehatVault organises them with AI, keeps tamper-proof proof on Avalanche, and lets any doctor see your history with one QR code.</p>
         <div className="mt-8 flex flex-wrap items-start gap-3">
           <Link href="/login?mode=signup" className="btn-primary">
             Create free account
@@ -182,7 +185,12 @@ export default function Home() {
         <SiteHeader />
         <main>
           <Hero />
+          <Problem />
+          <Solution />
+          <Audience />
           <HowItWorks />
+          <Impact />
+          <Technology />
           <Control />
           <Faq />
           <Closing />
