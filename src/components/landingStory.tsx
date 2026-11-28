@@ -235,14 +235,14 @@ export function RoleChooser() {
     {
       icon: "user",
       title: "I am a patient",
-      text: "Store your prescriptions and reports, search your history anytime, ask Sehat AI, and share with any doctor using one QR.",
+      text: "Keep, search and share your records.",
       href: "/login?mode=signup",
       cta: "Create my vault",
     },
     {
       icon: "briefcase",
       title: "I am a doctor",
-      text: "Scan a patient's QR to see their shared history and documents. Register as a verified doctor to add notes.",
+      text: "Scan a QR to see a patient history.",
       href: "/doctor",
       cta: "Open a patient QR",
     },
