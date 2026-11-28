@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="820" viewBox="0 0 640 820" role="img" aria-labelledby="title description">
+  <title id="title">Synthetic handwritten note sample</title>
+  <desc id="description">A fictional handwritten-note-shaped document for testing image upload and text recognition.</desc>
+  <rect width="640" height="820" fill="#fffef5"/>
+  <path d="M48 0v820M64 170h530M64 250h530M64 330h530M64 410h530M64 490h530M64 570h530M64 650h530" stroke="#bfdbfe" stroke-width="2"/>
+  <text x="88" y="112" fill="#123e38" font-family="Arial, sans-serif" font-size="22" font-weight="700">HANDWRITING TEST PAGE</text>
+  <text x="88" y="151" fill="#64748b" font-family="Arial, sans-serif" font-size="15">SYNTHETIC SAMPLE - NO MEDICAL INSTRUCTIONS</text>
+  <path d="M92 218c22-25 32 20 52-5s28 28 48-4 30 20 50-7 32 20 50-2 28 18 47-5" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+  <path d="M92 298c17-15 28 14 43-2s30 18 44-5 30 21 49-4 26 15 42-1 35 17 51-6" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+  <text x="88" y="389" fill="#334155" font-family="Georgia, serif" font-size="18" font-style="italic">Fictional note for OCR testing.</text>
+  <path d="M92 450c23-19 34 14 52-3s27 18 46-3 32 19 52-4 25 15 43-2" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+  <g transform="rotate(-20 320 600)" opacity="0.15">
+    <text x="100" y="620" fill="#e11d48" font-family="Arial, sans-serif" font-size="42" font-weight="700">NOT A REAL NOTE</text>
+  </g>
+  <text x="88" y="770" fill="#64748b" font-family="Arial, sans-serif" font-size="14">For UI testing only. No real patient or clinician.</text>
+</svg>

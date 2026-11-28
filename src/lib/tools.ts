@@ -3,6 +3,22 @@ import { ai, MODEL } from "./gemini";
 import { HttpError, type Ctx } from "./server";
 import { compact, loadRecords, verifyRecordFile } from "./records";
 
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
+const CITATION = new RegExp(`\\[rec:(${UUID})\\]`, "gi");
+
+function citationIds(text: string): string[] {
+  return [...text.matchAll(new RegExp(CITATION.source, "gi"))].map((match) => match[1].toLowerCase());
+}
+
+function isCitedBrief(text: string, allowedIds: Set<string>): boolean {
+  const sentences = text.trim().split(/[!?؟۔]+\s*|(?<!Dr)\.\s+|\n+/iu).filter((part) => part.trim());
+  const ids = citationIds(text);
+  return sentences.length > 0 &&
+    sentences.every((sentence) => citationIds(sentence).length > 0) &&
+    ids.length > 0 &&
+    ids.every((id) => allowedIds.has(id));
+}
+
 export const TOOLS: FunctionDeclaration[] = [
   {
     name: "search_records",
@@ -111,19 +127,28 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
     case "generate_visit_brief": {
       const recs = await loadRecords(ctx, strArr(args.record_ids));
       if (!recs.length) return { error: "No matching records" };
-      const sources = recs.map((r, i) => ({ label: `R${i + 1}`, ...compact(r) }));
-      const res = await ai().models.generateContent({
-        model: MODEL(),
-        contents: [{ role: "user", parts: [{ text: `Upcoming visit: ${str(args.specialty)}\nRecords:\n${JSON.stringify(sources)}` }] }],
-        config: {
-          temperature: 0.2,
-          systemInstruction: `Write a concise consultation brief for a doctor using ONLY the records given.
+      const sources = recs.map((r) => compact(r));
+      const contents = `Upcoming visit: ${str(args.specialty)}\nRecords:\n${JSON.stringify(sources)}`;
+      const systemInstruction = `Write a concise consultation brief for a doctor using ONLY the records given.
 Sections (skip empty ones): Reason for visit, Relevant history, Medications recorded, Recent tests, Allergies recorded, Questions the patient may ask.
-Short bullet points. End every bullet with its source label like [R2].
-Never diagnose, never recommend treatment or dose changes. Plain text with "-" bullets, no other markdown.`,
-        },
+Immediately cite every factual claim in each bullet with the exact source id citation [rec:<uuid>] from the records. Never leave a fact uncited or invent ids.
+Never diagnose, never recommend treatment or dose changes. Plain text with "-" bullets, no other markdown.`;
+      const allowedIds = new Set(recs.map((r) => r.id.toLowerCase()));
+      const generate = (retry: boolean) => ai().models.generateContent({
+        model: MODEL(),
+        contents: [{
+          role: "user",
+          parts: [{ text: retry ? `${contents}\n\nYour previous brief failed citation validation. Retry once; cite every factual bullet using the exact record UUID.` : contents }],
+        }],
+        config: { temperature: 0.2, systemInstruction },
       });
-      return { brief: res.text ?? "", sources: sources.map((s) => ({ label: s.label, id: s.id, date: s.date, type: s.type, doctor: s.doctor })) };
+      let brief = (await generate(false)).text?.trim() ?? "";
+      if (!isCitedBrief(brief, allowedIds)) brief = (await generate(true)).text?.trim() ?? "";
+      if (!isCitedBrief(brief, allowedIds)) throw new HttpError(502, "Could not prepare a cited consultation brief");
+      return {
+        brief,
+        sources: sources.map((s) => ({ id: s.id, date: s.date, type: s.type, doctor: s.doctor })),
+      };
     }
     case "verify_document":
       return verifyRecordFile(ctx, str(args.record_id));

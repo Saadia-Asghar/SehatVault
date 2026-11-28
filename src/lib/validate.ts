@@ -98,6 +98,20 @@ export function checkUpload(value: FormDataEntryValue | null): CheckedUpload {
 
 const Uuid = z.string().uuid();
 
+const ViewerName = z
+  .string()
+  .max(80)
+  .transform((value) => value.replace(/[\u0000-\u001f\u007f-\u009f]/g, "").trim())
+  .transform((value) => value || null);
+
+/** Validates and sanitises the optional name supplied by a doctor opening a share. */
+export function parseViewerName(value: string | null): string | null {
+  if (value === null) return null;
+  const parsed = ViewerName.safeParse(value);
+  if (!parsed.success) throw new HttpError(400, "Invalid viewer name");
+  return parsed.data;
+}
+
 /** Validates a route id so malformed ids give 404 instead of a database error. */
 export function parseId(id: string | undefined | null): string {
   const parsed = Uuid.safeParse(id);

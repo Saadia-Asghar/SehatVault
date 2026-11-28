@@ -7,6 +7,7 @@ export type RecordRow = {
   doc_date: string | null;
   doctor: string | null;
   facility: string | null;
+  doctor_verified: boolean;
   summary: string | null;
   uncertain_fields: string[] | null;
   tx_hash: string | null;

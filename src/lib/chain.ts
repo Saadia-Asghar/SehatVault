@@ -6,6 +6,10 @@ import type { Hex } from "./hash";
 const abi = parseAbi([
   "function registerRecord(bytes32 patient, bytes32 commitment)",
   "function verifyRecord(bytes32 patient, bytes32 commitment) view returns (bool)",
+  "function registerDoctor(bytes32 doctor)",
+  "function revokeDoctor(bytes32 doctor)",
+  "function isDoctorVerified(bytes32 doctor) view returns (bool)",
+  "function registerEntry(bytes32 patient, bytes32 doctor, bytes32 commitment)",
   "function createShare(bytes32 shareId, bytes32 patient, bytes32 scope, uint64 expiresAt)",
   "function revokeShare(bytes32 shareId, bytes32 patient)",
   "function isShareActive(bytes32 shareId) view returns (bool)",
@@ -48,6 +52,12 @@ function serialSend(send: () => Promise<Hex>): Promise<Hex> {
 export const chain = {
   registerRecord: async (patient: Hex, commitment: Hex) =>
     wait(await serialSend(() => c().wallet.writeContract({ address: c().address, abi, functionName: "registerRecord", args: [patient, commitment] }))),
+  registerDoctor: async (doctor: Hex) =>
+    wait(await serialSend(() => c().wallet.writeContract({ address: c().address, abi, functionName: "registerDoctor", args: [doctor] }))),
+  revokeDoctor: async (doctor: Hex) =>
+    wait(await serialSend(() => c().wallet.writeContract({ address: c().address, abi, functionName: "revokeDoctor", args: [doctor] }))),
+  registerEntry: async (patient: Hex, doctor: Hex, commitment: Hex) =>
+    wait(await serialSend(() => c().wallet.writeContract({ address: c().address, abi, functionName: "registerEntry", args: [patient, doctor, commitment] }))),
   createShare: async (id: Hex, patient: Hex, scope: Hex, expiresAt: bigint) =>
     wait(await serialSend(() => c().wallet.writeContract({ address: c().address, abi, functionName: "createShare", args: [id, patient, scope, expiresAt] }))),
   revokeShare: async (id: Hex, patient: Hex) =>
@@ -59,6 +69,8 @@ export const chain = {
     c().pub.readContract({ address: c().address, abi, functionName: "isShareActive", args: [id] }),
   verifyRecord: (patient: Hex, commitment: Hex) =>
     c().pub.readContract({ address: c().address, abi, functionName: "verifyRecord", args: [patient, commitment] }),
+  isDoctorVerified: (doctor: Hex) =>
+    c().pub.readContract({ address: c().address, abi, functionName: "isDoctorVerified", args: [doctor] }),
 };
 
 export const explorerTx = (h?: string | null) => (h ? `https://testnet.snowtrace.io/tx/${h}` : null);

@@ -1,10 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { admin, handle, errorMessage, HttpError } from "@/lib/server";
-import { chain, explorerAddress } from "@/lib/chain";
+import { chain, explorerAddress, explorerTx } from "@/lib/chain";
 import { sha256Hex, type Hex } from "@/lib/hash";
 import { clientIp, publicViewLimiter } from "@/lib/ratelimit";
 import { anchorWindowStart, shareStateFromDb } from "@/lib/shareState";
-import { isShareToken } from "@/lib/validate";
+import { isShareToken, parseViewerName } from "@/lib/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,15 +15,15 @@ const NO_STORE = { "cache-control": "no-store" };
 
 type Rec = {
   id: string; doc_type: string | null; doc_date: string | null; doctor: string | null; facility: string | null;
-  summary: string | null; file_path: string; tx_hash: string | null;
+  doctor_verified: boolean; summary: string | null; file_path: string; tx_hash: string | null; status: string;
   medications: { name: string; dose: string | null; frequency: string | null; duration: string | null }[];
   lab_results: { test_name: string; value: number | null; unit: string | null }[];
 };
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: NO_STORE });
 
-async function logView(db: SupabaseClient, shareId: string, result: string, txHash: string | null = null) {
-  const { error } = await db.from("access_logs").insert({ share_id: shareId, result, tx_hash: txHash });
+async function logView(db: SupabaseClient, shareId: string, result: string, txHash: string | null = null, viewerName: string | null = null) {
+  const { error } = await db.from("access_logs").insert({ share_id: shareId, result, tx_hash: txHash, viewer_name: viewerName });
   if (error) console.error("access log insert failed", error.message);
 }
 
@@ -54,17 +54,22 @@ async function anchorAccess(db: SupabaseClient, shareId: string, shareChainId: H
 async function loadSharedRecords(db: SupabaseClient, shareId: string) {
   const { data: rows, error } = await db
     .from("share_records")
-    .select("medical_records(id,doc_type,doc_date,doctor,facility,summary,file_path,tx_hash,medications(name,dose,frequency,duration),lab_results(test_name,value,unit))")
+    .select("medical_records(id,doc_type,doc_date,doctor,facility,doctor_verified,summary,file_path,tx_hash,status,medications(name,dose,frequency,duration),lab_results(test_name,value,unit))")
     .eq("share_id", shareId);
   if (error) throw new HttpError(500, error.message);
   const recs = ((rows ?? []) as unknown as { medical_records: Rec | null }[])
     .map((r) => r.medical_records)
-    .filter((r): r is Rec => !!r)
+    .filter((r): r is Rec => !!r && r.status === "confirmed")
     .sort((a, b) => (b.doc_date ?? "").localeCompare(a.doc_date ?? ""));
   return Promise.all(
-    recs.map(async ({ file_path, ...r }) => {
+    recs.map(async ({ file_path, tx_hash, ...r }) => {
       const { data } = await db.storage.from("records").createSignedUrl(file_path, SIGNED_URL_SECONDS);
-      return { ...r, file_url: data?.signedUrl ?? null, anchored: !!r.tx_hash };
+      return {
+        ...r,
+        file_url: data?.signedUrl ?? null,
+        anchored: !!tx_hash,
+        explorer: r.doctor_verified ? explorerTx(tx_hash) : null,
+      };
     }),
   );
 }
@@ -72,6 +77,7 @@ async function loadSharedRecords(db: SupabaseClient, shareId: string) {
 /** Public doctor view: no login. Access requires the secret token from the QR. */
 export const GET = handle<{ params: Promise<{ token: string }> }>(async (req, { params }) => {
   if (!publicViewLimiter.check(clientIp(req))) return json({ state: "rate_limited" }, 429);
+  const viewerName = parseViewerName(req.headers.get("x-viewer-name"));
   const { token } = await params;
   if (!isShareToken(token)) return json({ state: "invalid" }, 404);
 
@@ -87,7 +93,7 @@ export const GET = handle<{ params: Promise<{ token: string }> }>(async (req, { 
   const dbState = shareStateFromDb(share.status, share.expires_at);
   if (dbState === "invalid") return json({ state: "invalid" }, 404);
   if (dbState !== "active") {
-    await logView(db, share.id, dbState);
+    await logView(db, share.id, dbState, null, viewerName);
     return json({ state: dbState }, 410);
   }
 
@@ -100,14 +106,14 @@ export const GET = handle<{ params: Promise<{ token: string }> }>(async (req, { 
     return json({ state: "unavailable" }, 503);
   }
   if (!activeOnChain) {
-    await logView(db, share.id, "revoked");
+    await logView(db, share.id, "revoked", null, viewerName);
     return json({ state: "revoked" }, 410);
   }
 
   const records = await loadSharedRecords(db, share.id);
   const { data: profile } = await db.from("profiles").select("display_name").eq("user_id", share.user_id).maybeSingle();
   const tx = await anchorAccess(db, share.id, share.share_chain_id as Hex);
-  await logView(db, share.id, "granted", tx);
+  await logView(db, share.id, "granted", tx, viewerName);
 
   return json({
     state: "active",

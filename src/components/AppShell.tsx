@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { supabase, signInWithGoogle } from "@/lib/client";
+import { isDemoUser, supabase } from "@/lib/client";
+import type { Session } from "@supabase/supabase-js";
 
 const NAV = [
   { href: "/dashboard", label: "Home", icon: "🏠" },
@@ -20,40 +21,34 @@ export function Logo() {
   );
 }
 
-export function SignIn() {
-  return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-6">
-      <Logo />
-      <h1 className="font-display text-4xl font-extrabold leading-tight text-brand-ink">
-        Your health history.
-        <br />
-        Your ownership. Your control.
-      </h1>
-      <p className="text-slate-600">
-        Scan prescriptions and reports, let your AI agent organise them, and share them with any doctor through one QR code.
-      </p>
-      <button onClick={() => signInWithGoogle()} className="btn-primary">
-        Continue with Google
-      </button>
-      <p className="text-xs text-slate-500">Prototype on Avalanche Fuji testnet. Use sample data only. Not medical advice.</p>
-    </div>
-  );
-}
-
 export default function AppShell({ children, title }: { children: ReactNode; title?: string }) {
   const [state, setState] = useState<"loading" | "in" | "out">("loading");
+  const [session, setSession] = useState<Session | null>(null);
   const path = usePathname();
+  const router = useRouter();
+  const demoUser = isDemoUser(session);
 
   useEffect(() => {
     supabase()
       .auth.getSession()
-      .then(({ data }) => setState(data.session ? "in" : "out"));
-    const { data: sub } = supabase().auth.onAuthStateChange((_e, s) => setState(s ? "in" : "out"));
+      .then(({ data }) => {
+        setSession(data.session);
+        setState(data.session ? "in" : "out");
+      });
+    const { data: sub } = supabase().auth.onAuthStateChange((_e, s) => {
+      setSession(s);
+      setState(s ? "in" : "out");
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  if (state === "loading") return <div className="grid min-h-dvh place-items-center text-slate-500">Loading…</div>;
-  if (state === "out") return <SignIn />;
+  useEffect(() => {
+    if (state === "out") router.replace("/login");
+  }, [router, state]);
+
+  if (state === "loading" || state === "out") {
+    return <div className="grid min-h-dvh place-items-center text-slate-500">Loading…</div>;
+  }
 
   return (
     <div className="mx-auto min-h-dvh max-w-2xl pb-24">
@@ -65,11 +60,22 @@ export default function AppShell({ children, title }: { children: ReactNode; tit
           <Link href="/privacy" className="text-slate-600 hover:text-brand">
             Privacy
           </Link>
-          <button onClick={() => supabase().auth.signOut()} className="text-slate-600 hover:text-brand">
-            Sign out
-          </button>
+          {!demoUser && (
+            <button onClick={() => supabase().auth.signOut()} className="text-slate-600 hover:text-brand">
+              Sign out
+            </button>
+          )}
         </div>
       </header>
+      {demoUser && (
+        <aside className="mx-3 mt-2 flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 sm:text-sm">
+          <p>You are viewing a demo account with sample data. Changes may be reset.</p>
+          <div className="flex shrink-0 items-center gap-3">
+            <Link href="/demo" className="font-semibold underline">Demo guide</Link>
+            <button onClick={() => supabase().auth.signOut()} className="font-semibold underline">Sign out</button>
+          </div>
+        </aside>
+      )}
       <main className="px-4 py-5">
         {title && <h1 className="mb-4 font-display text-2xl font-extrabold text-brand-ink">{title}</h1>}
         {children}

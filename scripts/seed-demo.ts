@@ -9,8 +9,10 @@
  * (plus RELAYER_PRIVATE_KEY and CONTRACT_ADDRESS unless --no-anchor).
  */
 import { randomUUID } from "node:crypto";
+import { resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { fileURLToPath } from "node:url";
+import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { commitment, patientChainId, randomHex32, sha256Hex, type Hex } from "../src/lib/hash";
 import { chain } from "../src/lib/chain";
 import { DEMO_RECORDS, renderDocumentSvg, type DemoRecord } from "./demo-data";
@@ -34,7 +36,7 @@ function requireEnv(name: string): string {
   return v;
 }
 
-async function findUser(db: SupabaseClient, email: string) {
+export async function findUserByEmail(db: SupabaseClient, email: string): Promise<User | null> {
   for (let page = 1; page <= MAX_PAGES; page++) {
     const { data, error } = await db.auth.admin.listUsers({ page, perPage: PAGE_SIZE });
     if (error) throw new Error(`Could not list users: ${error.message}`);
@@ -42,8 +44,11 @@ async function findUser(db: SupabaseClient, email: string) {
     if (user) return user;
     if (data.users.length < PAGE_SIZE) break;
   }
-  throw new Error(`No account for ${email}. Sign in to the app with Google once using that account, then rerun.`);
+  return null;
 }
+
+export type SeedOptions = { reset: boolean; anchor: boolean };
+export type SeedResult = { userId: string; recordsLoaded: number };
 
 /** --reset permanently deletes data, so the email must be typed back (Supabase project shown for context). */
 async function confirmReset(email: string, count: number) {
@@ -80,7 +85,7 @@ async function insertRecord(db: SupabaseClient, userId: string, patientId: Hex, 
   const salt = randomHex32();
   const c = commitment(sha256Hex(buf), salt);
   const { error } = await db.from("medical_records").insert({
-    id, user_id: userId, doc_type: r.doc_type, doc_date: r.doc_date, doctor: r.doctor, facility: r.facility, summary: r.summary,
+    id, user_id: userId, is_seed: true, doc_type: r.doc_type, doc_date: r.doc_date, doctor: r.doctor, facility: r.facility, summary: r.summary,
     extracted: { ...r, uncertain_fields: [] }, uncertain_fields: [], file_path: path, file_mime: "image/svg+xml",
     file_sha256: sha256Hex(buf), record_salt: salt, commitment: c,
   });
@@ -102,6 +107,28 @@ async function insertRecord(db: SupabaseClient, userId: string, patientId: Hex, 
   return tx;
 }
 
+export async function seedDemo(db: SupabaseClient, user: User, email: string, options: SeedOptions): Promise<SeedResult> {
+  const patientId = patientChainId(user.id);
+  const displayName = "Ayesha Khan (fictional)";
+  const { error: profErr } = await db.from("profiles").upsert({ user_id: user.id, display_name: displayName, patient_chain_id: patientId }, { onConflict: "user_id" });
+  if (profErr) throw new Error(`Profile upsert failed: ${profErr.message}`);
+
+  const { count, error: countErr } = await db.from("medical_records").select("id", { count: "exact", head: true }).eq("user_id", user.id);
+  if (countErr) throw new Error(countErr.message);
+  if (count && !options.reset) throw new Error(`This account already has ${count} records. Rerun with --reset to replace them.`);
+  if (options.reset) {
+    await confirmReset(email, count ?? 0);
+    await resetAccount(db, user.id);
+  }
+
+  for (const [i, r] of DEMO_RECORDS.entries()) {
+    const tx = await insertRecord(db, user.id, patientId, r, displayName, options.anchor);
+    console.log(`${String(i + 1).padStart(2)}/${DEMO_RECORDS.length}  ${r.doc_date}  ${r.doc_type.padEnd(12)} ${tx ? `anchored ${tx}` : "saved"}`);
+  }
+  console.log("\nDone. Keep the unclear handwritten prescription (#13) for the live upload.");
+  return { userId: user.id, recordsLoaded: DEMO_RECORDS.length };
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const db = createClient(requireEnv("NEXT_PUBLIC_SUPABASE_URL"), requireEnv("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
@@ -110,28 +137,14 @@ async function main() {
     requireEnv("CONTRACT_ADDRESS");
   }
 
-  const user = await findUser(db, args.email);
-  const patientId = patientChainId(user.id);
-  const displayName = "Ayesha Khan (fictional)";
-  const { error: profErr } = await db.from("profiles").upsert({ user_id: user.id, display_name: displayName, patient_chain_id: patientId }, { onConflict: "user_id" });
-  if (profErr) throw new Error(`Profile upsert failed: ${profErr.message}`);
-
-  const { count, error: countErr } = await db.from("medical_records").select("id", { count: "exact", head: true }).eq("user_id", user.id);
-  if (countErr) throw new Error(countErr.message);
-  if (count && !args.reset) throw new Error(`This account already has ${count} records. Rerun with --reset to replace them.`);
-  if (args.reset) {
-    await confirmReset(args.email, count ?? 0);
-    await resetAccount(db, user.id);
-  }
-
-  for (const [i, r] of DEMO_RECORDS.entries()) {
-    const tx = await insertRecord(db, user.id, patientId, r, displayName, args.anchor);
-    console.log(`${String(i + 1).padStart(2)}/${DEMO_RECORDS.length}  ${r.doc_date}  ${r.doc_type.padEnd(12)} ${tx ? `anchored ${tx}` : "saved"}`);
-  }
-  console.log("\nDone. Keep the unclear handwritten prescription (#13) for the live upload.");
+  const user = await findUserByEmail(db, args.email);
+  if (!user) throw new Error(`No account for ${args.email}. Sign in to the app with Google once using that account, then rerun.`);
+  await seedDemo(db, user, args.email, { reset: args.reset, anchor: args.anchor });
 }
 
-main().catch((e) => {
-  console.error(e instanceof Error ? e.message : e);
-  process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => {
+    console.error(e instanceof Error ? e.message : e);
+    process.exit(1);
+  });
+}

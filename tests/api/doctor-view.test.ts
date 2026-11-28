@@ -15,11 +15,13 @@ import { GET } from "@/app/api/s/[token]/route";
 const TOKEN = "T".repeat(32);
 const FUTURE = new Date(Date.now() + 3_600_000).toISOString();
 const SHARE = { id: "share-1", user_id: "user-1", share_chain_id: "0x01", brief: "- LDL improving [R1]", expires_at: FUTURE, status: "active" };
-const RECORD = { id: "rec-1", doc_type: "lab_report", doc_date: "2026-03-10", doctor: "Lab", facility: "Diag", summary: "s", file_path: "user-1/rec-1.pdf", tx_hash: "0xaa", medications: [], lab_results: [] };
+const RECORD = { id: "rec-1", doc_type: "lab_report", doc_date: "2026-03-10", doctor: "Lab", facility: "Diag", summary: "s", file_path: "user-1/rec-1.pdf", tx_hash: "0xaa", status: "confirmed", medications: [], lab_results: [] };
 
 let ipCounter = 0;
-const call = (token = TOKEN, ip = `10.0.0.${++ipCounter}`) =>
-  GET(new Request(`http://app.test/api/s/${token}`, { headers: { "x-forwarded-for": ip } }), { params: Promise.resolve({ token }) });
+const call = (token = TOKEN, ip = `10.0.0.${++ipCounter}`, viewerName?: string) =>
+  GET(new Request(`http://app.test/api/s/${token}`, {
+    headers: { "x-forwarded-for": ip, ...(viewerName === undefined ? {} : { "x-viewer-name": viewerName }) },
+  }), { params: Promise.resolve({ token }) });
 
 function setup(opts: { share?: object | null; anchorFree?: boolean; tables?: Record<string, Handler> } = {}) {
   const fake = fakeSupabase({
@@ -103,6 +105,50 @@ describe("GET /api/s/[token] (doctor view)", () => {
     expect(body.records[0].file_path).toBeUndefined();
     expect(chain.logAccess).toHaveBeenCalledTimes(1);
     expect(logInserts(fake)).toEqual([expect.objectContaining({ result: "granted", tx_hash: "0xlog" })]);
+  });
+
+  it("returns doctor-entry proof links without exposing transaction hashes", async () => {
+    setup({
+      tables: {
+        share_records: () => ({
+          data: [{
+            medical_records: {
+              ...RECORD,
+              doctor: "Dr Example",
+              facility: "Clinic",
+              doctor_verified: true,
+            },
+          }],
+        }),
+      },
+    });
+    const body = await (await call()).json();
+    expect(body.records[0]).toEqual(expect.objectContaining({
+      doctor_verified: true,
+      explorer: "https://explorer.test/tx/0xaa",
+    }));
+    expect(body.records[0]).not.toHaveProperty("tx_hash");
+  });
+
+  it("does not include pending patient entries from a shared-record relation", async () => {
+    setup({
+      tables: {
+        share_records: () => ({
+          data: [
+            { medical_records: RECORD },
+            { medical_records: { ...RECORD, id: "pending-entry", status: "pending_patient" } },
+          ],
+        }),
+      },
+    });
+    const body = await (await call()).json();
+    expect(body.records.map((record: { id: string }) => record.id)).toEqual(["rec-1"]);
+  });
+
+  it("sanitises and stores the optional viewer name with the access event", async () => {
+    const fake = setup();
+    await call(TOKEN, `10.0.0.${++ipCounter}`, "Dr.\t Clinic");
+    expect(logInserts(fake)).toEqual([expect.objectContaining({ viewer_name: "Dr. Clinic" })]);
   });
 
   it("does not pay for another on-chain log when one was sent recently", async () => {

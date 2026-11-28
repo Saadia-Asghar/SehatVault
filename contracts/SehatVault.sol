@@ -6,6 +6,7 @@ pragma solidity ^0.8.20;
 contract SehatVault {
     address public owner;
     mapping(address => bool) public relayers;
+    mapping(bytes32 => bool) public verifiedDoctors;
 
     struct Share {
         bytes32 patient;      // opaque patient id (keccak of salted user id)
@@ -18,6 +19,9 @@ contract SehatVault {
     mapping(bytes32 => Share) public shares;
 
     event RecordRegistered(bytes32 indexed patient, bytes32 commitment);
+    event DoctorRegistered(bytes32 indexed doctor);
+    event DoctorRevoked(bytes32 indexed doctor);
+    event EntryAdded(bytes32 indexed patient, bytes32 indexed doctor, bytes32 commitment);
     event ShareCreated(bytes32 indexed shareId, bytes32 indexed patient, uint64 expiresAt);
     event ShareRevoked(bytes32 indexed shareId);
     event ShareAccessed(bytes32 indexed shareId, uint64 accessedAt);
@@ -37,11 +41,33 @@ contract SehatVault {
         emit RelayerSet(r, allowed);
     }
 
+    function registerDoctor(bytes32 doctor) external onlyRelayer {
+        verifiedDoctors[doctor] = true;
+        emit DoctorRegistered(doctor);
+    }
+
+    function revokeDoctor(bytes32 doctor) external onlyRelayer {
+        verifiedDoctors[doctor] = false;
+        emit DoctorRevoked(doctor);
+    }
+
+    function isDoctorVerified(bytes32 doctor) external view returns (bool) {
+        return verifiedDoctors[doctor];
+    }
+
     function registerRecord(bytes32 patient, bytes32 commitment) external onlyRelayer {
         require(commitment != bytes32(0), "empty");
         require(!records[patient][commitment], "duplicate");
         records[patient][commitment] = true;
         emit RecordRegistered(patient, commitment);
+    }
+
+    function registerEntry(bytes32 patient, bytes32 doctor, bytes32 commitment) external onlyRelayer {
+        require(verifiedDoctors[doctor], "doctor not verified");
+        require(commitment != bytes32(0), "empty");
+        require(!records[patient][commitment], "duplicate");
+        records[patient][commitment] = true;
+        emit EntryAdded(patient, doctor, commitment);
     }
 
     function verifyRecord(bytes32 patient, bytes32 commitment) external view returns (bool) {

@@ -23,6 +23,10 @@ export function idSalt(): string {
 export const patientChainId = (userId: string): Hex =>
   keccak256(encodePacked(["string", "string"], [idSalt(), userId]));
 
+/** Opaque, salted doctor id used on-chain. Never reveals the user id. */
+export const doctorChainId = (userId: string): Hex =>
+  keccak256(encodePacked(["string", "string"], [idSalt(), userId]));
+
 export const commitment = (fileSha: Hex, salt: Hex): Hex =>
   keccak256(encodePacked(["bytes32", "bytes32"], [fileSha, salt]));
 

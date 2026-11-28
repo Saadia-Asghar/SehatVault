@@ -1,10 +1,10 @@
 import { randomUUID } from "crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { handle, requireUser, HttpError, errorMessage } from "@/lib/server";
+import { handle, requireUser, HttpError, errorMessage, isDemoUser } from "@/lib/server";
 import { chain, explorerTx, explorerAddress } from "@/lib/chain";
 import { commitment, randomHex32, sha256Hex } from "@/lib/hash";
 import { loadRecords } from "@/lib/records";
-import { chainWriteLimiter, requireRate } from "@/lib/ratelimit";
+import { chainWriteLimiter, demoUploadLimiter, requireRate } from "@/lib/ratelimit";
 import { checkUpload, parseExtraction } from "@/lib/validate";
 
 export const runtime = "nodejs";
@@ -31,6 +31,7 @@ async function rollback(db: SupabaseClient, id: string, path: string) {
 
 export const POST = handle(async (req) => {
   const ctx = await requireUser(req);
+  if (await isDemoUser(ctx)) requireRate(demoUploadLimiter, ctx.userId);
   const form = await req.formData();
   const { file, ext, mime } = checkUpload(form.get("file"));
   const data = parseExtraction(form.get("data"));
@@ -50,6 +51,7 @@ export const POST = handle(async (req) => {
   const ins = await ctx.db.from("medical_records").insert({
     id,
     user_id: ctx.userId,
+    status: "confirmed",
     doc_type: data.doc_type,
     doc_date: data.doc_date,
     doctor: data.doctor,
@@ -89,7 +91,12 @@ export const POST = handle(async (req) => {
   let anchorError: string | null = null;
   try {
     tx = await chain.registerRecord(ctx.patientId, c);
-    const { error: txErr } = await ctx.db.from("medical_records").update({ tx_hash: tx }).eq("id", id);
+    const { error: txErr } = await ctx.db
+      .from("medical_records")
+      .update({ tx_hash: tx })
+      .eq("id", id)
+      .eq("user_id", ctx.userId)
+      .eq("status", "confirmed");
     if (txErr) console.error("anchored but tx_hash not saved", id, tx, txErr.message);
   } catch (e) {
     console.error("registerRecord failed", errorMessage(e));

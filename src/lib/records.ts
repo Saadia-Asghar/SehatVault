@@ -3,7 +3,7 @@ import { chain } from "./chain";
 import { commitment, sha256Hex, type Hex } from "./hash";
 
 export const RECORD_SELECT =
-  "id,doc_type,doc_date,doctor,facility,summary,extracted,uncertain_fields,tx_hash,created_at," +
+  "id,doc_type,doc_date,doctor,facility,doctor_verified,summary,extracted,uncertain_fields,tx_hash,created_at," +
   "medications(name,dose,frequency,duration,uncertain),lab_results(test_name,value,unit,ref_range)";
 
 export type DbMed = { name: string; dose: string | null; frequency: string | null; duration: string | null; uncertain: boolean };
@@ -14,6 +14,7 @@ export type DbRecord = {
   doc_date: string | null;
   doctor: string | null;
   facility: string | null;
+  doctor_verified: boolean;
   summary: string | null;
   extracted: Record<string, unknown> | null;
   uncertain_fields: string[] | null;
@@ -24,7 +25,7 @@ export type DbRecord = {
 };
 
 export async function loadRecords(ctx: Ctx, ids?: string[]): Promise<DbRecord[]> {
-  let q = ctx.db.from("medical_records").select(RECORD_SELECT).eq("user_id", ctx.userId);
+  let q = ctx.db.from("medical_records").select(RECORD_SELECT).eq("user_id", ctx.userId).eq("status", "confirmed");
   if (ids) q = q.in("id", ids);
   const { data, error } = await q.order("doc_date", { ascending: false, nullsFirst: false });
   if (error) throw new HttpError(500, error.message);
@@ -56,6 +57,7 @@ export async function verifyRecordFile(ctx: Ctx, recordId: string, uploaded?: Bu
     .select("id,file_path,record_salt,commitment,tx_hash")
     .eq("id", recordId)
     .eq("user_id", ctx.userId)
+    .eq("status", "confirmed")
     .maybeSingle();
   if (error) throw new HttpError(500, error.message);
   if (!rec) throw new HttpError(404, "Record not found");

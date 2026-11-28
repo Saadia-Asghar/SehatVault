@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import RecordCard from "@/components/RecordCard";
+import PendingDoctorEntries from "@/components/PendingDoctorEntries";
 import { api } from "@/lib/client";
 import type { RecordRow } from "@/lib/types";
 
@@ -13,14 +14,19 @@ export default function Dashboard() {
   const [shares, setShares] = useState<Share[]>([]);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  const loadRecords = useCallback(() => {
+    setError("");
     api<{ records: RecordRow[] }>("/api/records")
       .then((d) => setRecords(d.records))
       .catch((e) => setError(e.message));
+  }, []);
+
+  useEffect(() => {
+    loadRecords();
     api<{ shares: Share[] }>("/api/share")
       .then((d) => setShares(d.shares))
       .catch(() => {});
-  }, []);
+  }, [loadRecords]);
 
   const active = shares.filter((s) => s.state === "active").length;
 
@@ -28,6 +34,8 @@ export default function Dashboard() {
     <AppShell>
       <h1 className="font-display text-2xl font-extrabold">Assalam-o-Alaikum 👋</h1>
       <p className="mb-4 text-slate-600">Your medical history, organised and under your control.</p>
+
+      <PendingDoctorEntries onAccepted={loadRecords} />
 
       <div className="mb-4 grid grid-cols-3 gap-3">
         <Stat label="Records" value={records?.length ?? "–"} />

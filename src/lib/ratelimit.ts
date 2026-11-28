@@ -34,6 +34,7 @@ export function createRateLimiter(limit: number, windowMs: number, now: () => nu
 export type RateLimiter = ReturnType<typeof createRateLimiter>;
 
 const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 
 /** Public doctor-view requests, per IP. */
 export const publicViewLimiter = createRateLimiter(30, MINUTE);
@@ -41,6 +42,18 @@ export const publicViewLimiter = createRateLimiter(30, MINUTE);
 export const chainWriteLimiter = createRateLimiter(30, 10 * MINUTE);
 /** Gemini calls (extraction and agent), per user. */
 export const aiLimiter = createRateLimiter(40, 10 * MINUTE);
+/** Doctor onboarding submissions, per user. */
+export const doctorRegistrationLimiter = createRateLimiter(5, 10 * MINUTE);
+/** Doctor-authored entries, per verified doctor. */
+export const doctorEntryLimiter = createRateLimiter(10, 10 * MINUTE);
+/** Demo sign-in attempts, per IP. */
+export const demoLoginLimiter = createRateLimiter(20, 10 * MINUTE);
+/** Demo-account record uploads, per user. */
+export const demoUploadLimiter = createRateLimiter(10, HOUR);
+/** Demo-account share creation, per user. */
+export const demoShareLimiter = createRateLimiter(10, HOUR);
+/** Demo-account record deletion, per user. */
+export const demoDeleteLimiter = createRateLimiter(10, HOUR);
 
 export function requireRate(limiter: RateLimiter, key: string) {
   if (!limiter.check(key)) throw new HttpError(429, "Too many requests. Please wait a few minutes and try again.");

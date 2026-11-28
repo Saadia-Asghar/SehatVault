@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
 import { docLabel, formatDate } from "@/lib/types";
-import type { AgentResult, Approval, ChatTurn, Step } from "@/lib/agent";
+import type { AgentResult, Approval, ChatTurn, CitationSource, Step } from "@/lib/agent";
 
 const STEP_LABELS: Record<string, string> = {
   search_records: "Searching your medical history",
@@ -22,7 +22,7 @@ const SUGGESTIONS = [
   "Compare my HbA1c results.",
 ];
 
-type Msg = { role: "user" | "model"; text: string; steps?: Step[]; approval?: Approval };
+type Msg = { role: "user" | "model"; text: string; steps?: Step[]; sources?: CitationSource[]; approval?: Approval };
 type ShareResult = { url: string; qr: string; expires_at: string; explorer: string | null };
 
 export default function AgentPage() {
@@ -47,7 +47,7 @@ export default function AgentPage() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ message: text, history }),
       });
-      setMsgs((m) => [...m, { role: "model", text: res.answer, steps: res.steps, approval: res.approval }]);
+      setMsgs((m) => [...m, { role: "model", text: res.answer, steps: res.steps, sources: res.sources, approval: res.approval }]);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -78,7 +78,7 @@ export default function AgentPage() {
           ) : (
             <div key={i} className="space-y-3">
               {m.steps && m.steps.length > 0 && <AgentTrace steps={m.steps} />}
-              {m.text && <div className="card whitespace-pre-wrap text-sm">{m.text}</div>}
+              {m.text && <div className="card whitespace-pre-wrap text-sm"><CitedText text={m.text} sources={m.sources ?? []} /></div>}
               {m.approval && <ApprovalCard approval={m.approval} />}
             </div>
           ),
@@ -100,6 +100,62 @@ export default function AgentPage() {
       </form>
       <div className="h-16" />
     </AppShell>
+  );
+}
+
+function CitedText({ text, sources }: { text: string; sources: CitationSource[] }) {
+  const sourceById = new Map(sources.map((source) => [source.id.toLowerCase(), source]));
+  const citationPattern = /\[rec:([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\]/gi;
+  const nodes: React.ReactNode[] = [];
+  let cursor = 0;
+  for (const match of text.matchAll(citationPattern)) {
+    const index = match.index ?? 0;
+    nodes.push(text.slice(cursor, index));
+    const source = sourceById.get(match[1].toLowerCase());
+    nodes.push(source ? <CitationChip key={`${source.id}-${index}`} source={source} /> : match[0]);
+    cursor = index + match[0].length;
+  }
+  nodes.push(text.slice(cursor));
+  return <>{nodes}</>;
+}
+
+function CitationChip({ source }: { source: CitationSource }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function openFile() {
+    const tab = window.open("about:blank", "_blank");
+    if (!tab) {
+      setError("Allow pop-ups to open the source record.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const { url } = await api<{ url: string }>(`/api/records/${source.id}/file`);
+      tab.opener = null;
+      tab.location.replace(url);
+    } catch {
+      tab.close();
+      setError("Could not open this source record. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <span className="mx-1 inline-flex flex-col align-middle">
+      <button
+        type="button"
+        className="badge max-w-full cursor-pointer whitespace-normal bg-teal-50 text-left text-brand hover:bg-teal-100 disabled:opacity-50"
+        onClick={openFile}
+        disabled={busy}
+        title="Open the original record"
+      >
+        {busy ? "Opening…" : `${formatDate(source.date)} · ${source.doctor ?? "Doctor not recorded"} · ${docLabel(source.type)}`}
+      </button>
+      {error && <span className="mt-1 text-xs text-red-700">{error}</span>}
+    </span>
   );
 }
 
@@ -174,7 +230,7 @@ function ApprovalCard({ approval }: { approval: Approval }) {
       {approval.brief && (
         <details open className="rounded-lg bg-teal-50 p-3 text-sm">
           <summary className="cursor-pointer font-semibold">Consultation brief</summary>
-          <p className="mt-2 whitespace-pre-wrap">{approval.brief}</p>
+          <p className="mt-2 whitespace-pre-wrap"><CitedText text={approval.brief} sources={approval.records} /></p>
         </details>
       )}
       <div className="space-y-1">

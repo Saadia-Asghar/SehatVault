@@ -15,6 +15,13 @@ type Share = {
   revoke_explorer: string | null;
 };
 
+type AccessLog = {
+  accessed_at: string;
+  result: string | null;
+  tx_hash: string | null;
+  viewer_name: string | null;
+};
+
 const STATE_STYLE = {
   active: "bg-teal-50 text-brand",
   expired: "bg-slate-100 text-slate-600",
@@ -25,6 +32,9 @@ export default function SharePage() {
   const [shares, setShares] = useState<Share[] | null>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [histories, setHistories] = useState<Record<string, AccessLog[]>>({});
+  const [historyLoading, setHistoryLoading] = useState<Record<string, boolean>>({});
+  const [historyErrors, setHistoryErrors] = useState<Record<string, string>>({});
 
   const load = useCallback(() => {
     api<{ shares: Share[] }>("/api/share")
@@ -32,6 +42,20 @@ export default function SharePage() {
       .catch((e) => setError(e.message));
   }, []);
   useEffect(load, [load]);
+
+  async function loadHistory(id: string, open: boolean) {
+    if (!open || histories[id] || historyLoading[id]) return;
+    setHistoryLoading((current) => ({ ...current, [id]: true }));
+    setHistoryErrors((current) => ({ ...current, [id]: "" }));
+    try {
+      const result = await api<{ logs: AccessLog[] }>(`/api/share/${id}/logs`);
+      setHistories((current) => ({ ...current, [id]: result.logs }));
+    } catch (e) {
+      setHistoryErrors((current) => ({ ...current, [id]: (e as Error).message }));
+    } finally {
+      setHistoryLoading((current) => ({ ...current, [id]: false }));
+    }
+  }
 
   async function revoke(id: string) {
     const alreadyRevoked = shares?.find((s) => s.id === id)?.state === "revoked";
@@ -70,11 +94,34 @@ export default function SharePage() {
             <div className="text-sm text-slate-600">
               Created {new Date(s.created_at).toLocaleString()} · expires {new Date(s.expires_at).toLocaleString()}
             </div>
-            <div className="text-sm text-slate-600">Opened {s.views} time{s.views === 1 ? "" : "s"}</div>
+            <div className="text-sm text-slate-600">Total views: {s.views}</div>
             <div className="flex flex-wrap gap-3 text-sm">
               {s.explorer && <a className="text-brand underline" href={s.explorer} target="_blank" rel="noreferrer">Permission tx ↗</a>}
               {s.revoke_explorer && <a className="text-brand underline" href={s.revoke_explorer} target="_blank" rel="noreferrer">Revocation tx ↗</a>}
             </div>
+            <details onToggle={(event) => void loadHistory(s.id, event.currentTarget.open)}>
+              <summary className="cursor-pointer text-sm font-semibold text-brand">Access history</summary>
+              <div className="mt-2 space-y-2 text-sm">
+                {historyLoading[s.id] && <p className="text-slate-500">Loading access history…</p>}
+                {historyErrors[s.id] && <p className="text-red-700">{historyErrors[s.id]}</p>}
+                {histories[s.id]?.length === 0 && <p className="text-slate-500">No access events.</p>}
+                {histories[s.id]?.map((log, index) => (
+                  <div key={`${log.accessed_at}-${index}`} className="border-t border-slate-100 pt-2">
+                    <p>{new Date(log.accessed_at).toLocaleString()} · {log.viewer_name || "Anonymous doctor"} · {log.result ?? "unknown"}</p>
+                    {log.tx_hash && (
+                      <a
+                        className="text-brand underline"
+                        href={`https://testnet.snowtrace.io/tx/${encodeURIComponent(log.tx_hash)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        View proof ↗
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </details>
             {s.state === "active" && (
               <button className="btn-danger" disabled={busy === s.id} onClick={() => revoke(s.id)}>
                 {busy === s.id ? "Revoking on Avalanche…" : "Revoke access"}

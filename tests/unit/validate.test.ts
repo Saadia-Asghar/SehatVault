@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_FILE_BYTES, checkUpload, isShareToken, parseExtraction, parseId } from "@/lib/validate";
+import { MAX_FILE_BYTES, checkUpload, isShareToken, parseExtraction, parseId, parseViewerName } from "@/lib/validate";
 
 const valid = {
   doc_type: "lab_report",
@@ -79,6 +79,18 @@ describe("ids and tokens", () => {
     expect(parseId("11111111-1111-4111-8111-111111111111")).toBe("11111111-1111-4111-8111-111111111111");
     expect(() => parseId("1 or 1=1")).toThrowError(expect.objectContaining({ status: 404 }));
     expect(() => parseId(null)).toThrowError(expect.objectContaining({ status: 404 }));
+  });
+
+  describe("parseViewerName", () => {
+    it("strips control characters and trims the optional name", () => {
+      expect(parseViewerName("  Dr.\u0000\u0007\t Clinic  ")).toBe("Dr. Clinic");
+      expect(parseViewerName("")).toBeNull();
+      expect(parseViewerName(null)).toBeNull();
+    });
+
+    it("rejects names longer than 80 characters", () => {
+      expect(() => parseViewerName("x".repeat(81))).toThrowError(expect.objectContaining({ status: 400 }));
+    });
   });
 
   it("isShareToken matches only the generated token shape", () => {

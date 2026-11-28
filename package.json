@@ -1,9 +1,10 @@
 {
   "name": "sehatvault",
   "version": "0.1.0",
+  "description": "A patient-controlled health records and time-limited sharing prototype.",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbo",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -12,7 +13,8 @@
     "test:coverage": "vitest run --coverage",
     "contract:compile": "tsx scripts/deploy-contract.ts --compile-only",
     "contract:deploy": "node --env-file=.env.local --import tsx scripts/deploy-contract.ts",
-    "seed": "node --env-file=.env.local --import tsx scripts/seed-demo.ts"
+    "seed": "node --env-file=.env.local --import tsx scripts/seed-demo.ts",
+    "demo:create": "node --env-file=.env.local --import tsx scripts/create-demo-user.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
@@ -40,5 +42,9 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "postcss": "8.5.34",
+    "tmp": "0.2.7"
   }
 }

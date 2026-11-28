@@ -1,10 +1,10 @@
 import QRCode from "qrcode";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { handle, requireUser, HttpError, errorMessage } from "@/lib/server";
+import { handle, requireUser, HttpError, errorMessage, isDemoUser } from "@/lib/server";
 import { chain, explorerTx } from "@/lib/chain";
 import { randomHex32, randomToken, scopeHash, sha256Hex } from "@/lib/hash";
-import { chainWriteLimiter, requireRate } from "@/lib/ratelimit";
+import { chainWriteLimiter, demoShareLimiter, requireRate } from "@/lib/ratelimit";
 import { shareStateFromDb } from "@/lib/shareState";
 
 export const runtime = "nodejs";
@@ -28,9 +28,15 @@ export const POST = handle(async (req) => {
   const { brief, duration_hours } = parsed.data;
   const record_ids = [...new Set(parsed.data.record_ids)];
 
-  const { data: owned, error } = await ctx.db.from("medical_records").select("id").eq("user_id", ctx.userId).in("id", record_ids);
+  const { data: owned, error } = await ctx.db
+    .from("medical_records")
+    .select("id")
+    .eq("user_id", ctx.userId)
+    .eq("status", "confirmed")
+    .in("id", record_ids);
   if (error) throw new HttpError(500, error.message);
   if ((owned ?? []).length !== record_ids.length) throw new HttpError(403, "Some records are not yours");
+  if (await isDemoUser(ctx)) requireRate(demoShareLimiter, ctx.userId);
   requireRate(chainWriteLimiter, ctx.userId);
 
   const token = randomToken();

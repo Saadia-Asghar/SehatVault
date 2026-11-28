@@ -45,13 +45,20 @@ export function fakeSupabase(handlers: Record<string, Handler>, user: { id: stri
     from: () => ({
       upload: async (...args: unknown[]) => (storageCalls.push({ name: "upload", args }), { data: {}, error: null }),
       remove: async (...args: unknown[]) => (storageCalls.push({ name: "remove", args }), { data: {}, error: null }),
-      createSignedUrl: async (path: string) => ({ data: { signedUrl: `https://files.test/${path}?sig=1` }, error: null }),
+      createSignedUrl: async (path: string, expiresIn?: number) => (
+        storageCalls.push({ name: "createSignedUrl", args: [path, expiresIn] }),
+        { data: { signedUrl: `https://files.test/${path}?sig=1` }, error: null }
+      ),
       download: async () => ({ data: new Blob(["file"]), error: null }),
     }),
   };
 
+  const authUser = user ? { ...user, user_metadata: {} } : null;
   const auth = {
-    getUser: async () => (user ? { data: { user: { ...user, user_metadata: {} } }, error: null } : { data: { user: null }, error: { message: "bad" } }),
+    getUser: async () => (authUser ? { data: { user: authUser }, error: null } : { data: { user: null }, error: { message: "bad" } }),
+    admin: {
+      listUsers: async () => ({ data: { users: authUser ? [authUser] : [] }, error: null }),
+    },
   };
 
   return { client: { from, storage, auth }, queries, storageCalls, ofTable: (t: string) => queries.filter((q) => q.table === t) };

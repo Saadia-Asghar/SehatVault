@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="820" viewBox="0 0 640 820" role="img" aria-labelledby="title description">
+  <title id="title">Synthetic lab report sample</title>
+  <desc id="description">A fictional lab-report-shaped document for testing the SehatVault demo.</desc>
+  <rect width="640" height="820" fill="#ffffff"/>
+  <rect width="640" height="100" fill="#123e38"/>
+  <text x="42" y="48" fill="#ffffff" font-family="Arial, sans-serif" font-size="25" font-weight="700">SAMPLE DIAGNOSTICS</text>
+  <text x="42" y="78" fill="#ccfbf1" font-family="Arial, sans-serif" font-size="15">FICTIONAL REPORT - NOT A REAL TEST</text>
+  <text x="42" y="150" fill="#123e38" font-family="Arial, sans-serif" font-size="19" font-weight="700">Patient: Ayesha Khan (sample)</text>
+  <text x="42" y="188" fill="#475569" font-family="Arial, sans-serif" font-size="16">Report date: 2026-04-12 (fictional)</text>
+  <rect x="42" y="226" width="556" height="52" rx="8" fill="#f0fdfa"/>
+  <text x="60" y="259" fill="#123e38" font-family="Arial, sans-serif" font-size="16" font-weight="700">TEST NAME</text>
+  <text x="330" y="259" fill="#123e38" font-family="Arial, sans-serif" font-size="16" font-weight="700">SAMPLE RESULT</text>
+  <line x1="42" y1="294" x2="598" y2="294" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="60" y="336" fill="#334155" font-family="Arial, sans-serif" font-size="17">Demo marker A</text>
+  <text x="330" y="336" fill="#334155" font-family="Arial, sans-serif" font-size="17">Example value</text>
+  <line x1="42" y1="360" x2="598" y2="360" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="60" y="402" fill="#334155" font-family="Arial, sans-serif" font-size="17">Demo marker B</text>
+  <text x="330" y="402" fill="#334155" font-family="Arial, sans-serif" font-size="17">Example value</text>
+  <rect x="42" y="460" width="556" height="92" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+  <text x="60" y="496" fill="#9a3412" font-family="Arial, sans-serif" font-size="16" font-weight="700">SYNTHETIC SAMPLE DATA</text>
+  <text x="60" y="528" fill="#9a3412" font-family="Arial, sans-serif" font-size="14">No real test results. Not for health decisions.</text>
+  <text x="42" y="770" fill="#64748b" font-family="Arial, sans-serif" font-size="14">For UI testing only. No real patient or laboratory.</text>
+</svg>

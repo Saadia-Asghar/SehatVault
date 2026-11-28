@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GENERIC_ERROR, HttpError, errorMessage, toErrorResponse } from "@/lib/errors";
 import { createRateLimiter, clientIp, requireRate } from "@/lib/ratelimit";
 import { ACCESS_ANCHOR_WINDOW_MS, anchorWindowStart, shareStateFromDb } from "@/lib/shareState";
-import { commitment, idSalt, patientChainId, randomHex32, randomToken, scopeHash, sha256Hex } from "@/lib/hash";
+import { commitment, doctorChainId, idSalt, patientChainId, randomHex32, randomToken, scopeHash, sha256Hex } from "@/lib/hash";
 
 describe("toErrorResponse", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -112,6 +112,11 @@ describe("hash helpers", () => {
   it("patientChainId is stable per user and differs between users", () => {
     expect(patientChainId("u1")).toBe(patientChainId("u1"));
     expect(patientChainId("u1")).not.toBe(patientChainId("u2"));
+  });
+
+  it("doctorChainId is stable per user and differs between users", () => {
+    expect(doctorChainId("u1")).toBe(doctorChainId("u1"));
+    expect(doctorChainId("u1")).not.toBe(doctorChainId("u2"));
   });
 
   it("refuses a missing or short ID_SALT", () => {
