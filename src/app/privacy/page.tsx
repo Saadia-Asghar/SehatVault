@@ -62,7 +62,7 @@ export default function PrivacyPage() {
     try {
       const res = await api<{ alreadyAnchored?: boolean }>(`/api/records/${id}`, { method: "POST" });
       await load();
-      setResults((r) => ({ ...r, [id]: res.alreadyAnchored ? "Already on Avalanche ✓" : "Anchored ✓" }));
+      setResults((r) => ({ ...r, [id]: res.alreadyAnchored ? "Already on Avalanche" : "Anchored on Avalanche" }));
     } catch (e) {
       setResults((r) => ({ ...r, [id]: (e as Error).message }));
     }
@@ -83,41 +83,41 @@ export default function PrivacyPage() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-3xl">
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-teal-100 bg-white/90 px-4 py-3 backdrop-blur">
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-merino px-4 py-3">
         <Link href="/" aria-label="SehatVault home"><Logo /></Link>
-        <Link href={signedIn ? "/dashboard" : "/login"} className="text-sm text-brand underline">
+        <Link href={signedIn ? "/dashboard" : "/login"} className="btn-ghost px-3 text-sm">
           {signedIn ? "Back to app" : "Sign in"}
         </Link>
       </header>
-      <main className="px-4 py-5">
-        <h1 className="mb-4 font-display text-2xl font-extrabold text-brand-ink">Privacy &amp; proof</h1>
-        {loadError && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{loadError}</p>}
+      <main className="px-4 py-8">
+        <h1 className="display mb-6 text-[clamp(2.4rem,6vw,3.6rem)]">Privacy &amp; proof</h1>
+        {loadError && <p role="alert" className="mb-4 rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{loadError}</p>}
 
-        <div className="card mb-4 space-y-2 text-sm">
-          <p className="font-semibold">What is stored on Avalanche?</p>
-          <ul className="list-disc space-y-1 pl-5 text-slate-700">
-            <li>A salted fingerprint (hash) of each document — proves it was not changed.</li>
+        <div className="panel-data mb-6 space-y-3">
+          <p className="flex items-center gap-2 font-display text-xl font-bold"><i className="icon-shield text-oyster-deep" aria-hidden="true" />What is stored on Avalanche?</p>
+          <ul className="list-disc space-y-1 pl-5 text-cedar/80">
+            <li>A salted fingerprint (hash) of each document, which proves it was not changed.</li>
             <li>Share permissions: random id, expiry time, revoked or not.</li>
             <li>Access events: a timestamp each time a shared link is opened.</li>
           </ul>
-          <p className="text-slate-700">
+          <p className="text-cedar/80">
             <b>Never on-chain:</b> your name, documents, medicines, diagnoses or links. Files stay in private storage.
           </p>
-          {contract && <a href={contract} target="_blank" rel="noreferrer" className="text-brand underline">View SehatVault contract on Fuji ↗</a>}
+          {contract && <a href={contract} target="_blank" rel="noreferrer" className="text-cedar underline">View the SehatVault contract on Fuji</a>}
         </div>
 
         {signedIn ? (
           <>
-            <div className="card mb-4 space-y-2">
-              <p className="font-semibold">Check a copy of a document</p>
-              <p className="text-sm text-slate-600">Upload a file someone gave you to see if it matches your registered original.</p>
+            <div className="card mb-6 space-y-3">
+              <p className="font-display text-xl font-bold">Check a copy of a paper</p>
+              <p className="text-sm text-cedar/80">Upload a file someone gave you to see if it matches your registered original.</p>
               <select className="input" value={fileRecord} onChange={(e) => setFileRecord(e.target.value)}>
                 <option value="">Select the original record…</option>
                 {records.map((r) => (
                   <option key={r.id} value={r.id}>{docLabel(r.doc_type)} · {formatDate(r.doc_date)} {r.doctor ? `· ${r.doctor}` : ""}</option>
                 ))}
               </select>
-              <input type="file" disabled={!fileRecord} onChange={(e) => verifyFile(e.target.files?.[0])} className="text-sm" />
+              <input type="file" disabled={!fileRecord} onChange={(e) => verifyFile(e.target.files?.[0])} className="text-sm file:mr-3 file:rounded-full file:border file:border-oyster-deep file:bg-transparent file:px-4 file:py-2 file:font-bold file:text-cedar" />
               {fileResult && <Result r={fileResult} />}
             </div>
 
@@ -125,25 +125,25 @@ export default function PrivacyPage() {
               {records.map((r) => (
                 <div key={r.id} className="card flex flex-wrap items-center justify-between gap-2 text-sm">
                   <div>
-                    <div className="font-semibold">{docLabel(r.doc_type)} · {formatDate(r.doc_date)}</div>
+                    <div className="font-bold">{docLabel(r.doc_type)} · {formatDate(r.doc_date)}</div>
                     {r.explorer ? (
-                      <a href={r.explorer} target="_blank" rel="noreferrer" className="text-brand underline">Registration tx ↗</a>
+                      <a href={r.explorer} target="_blank" rel="noreferrer" className="text-cedar underline">Registration on Avalanche</a>
                     ) : (
-                      <button onClick={() => retry(r.id)} className="text-amber-700 underline">Not anchored — retry</button>
+                      <button onClick={() => retry(r.id)} className="text-cedar underline">Not anchored. Retry</button>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
                     {results[r.id] && <Result r={results[r.id]} />}
-                    <button className="btn-secondary px-3 py-1 text-sm" onClick={() => verify(r.id)}>Verify</button>
+                    <button className="btn-secondary min-h-10 px-4 text-sm" onClick={() => verify(r.id)}><i className="icon-shield-check" aria-hidden="true" />Verify</button>
                   </div>
                 </div>
               ))}
             </div>
           </>
         ) : (
-          <div className="card text-sm text-slate-600">
+          <div className="card text-sm text-cedar/80">
             Sign in to check your own documents and their proof.
-            {" "}<Link href="/login" className="font-semibold text-brand underline">Sign in</Link>
+            {" "}<Link href="/login" className="font-bold text-cedar underline">Sign in</Link>
           </div>
         )}
       </main>
@@ -152,12 +152,12 @@ export default function PrivacyPage() {
 }
 
 function Result({ r }: { r: VerifyResult | string }) {
-  if (typeof r === "string") return <span className="text-slate-600">{r}</span>;
+  if (typeof r === "string") return <span className="text-cedar/80">{r}</span>;
   return r.intact ? (
-    <span className="badge bg-teal-50 text-brand">
-      ✓ Intact{r.anchoredOnChain ? " · matches Avalanche" : r.anchoredOnChain === false ? " · not on-chain" : ""}
+    <span className="chip-data">
+      <i className="icon-check" aria-hidden="true" />Intact{r.anchoredOnChain ? " · matches Avalanche" : r.anchoredOnChain === false ? " · not on-chain" : ""}
     </span>
   ) : (
-    <span className="badge bg-red-50 text-red-700">✕ Modified — does not match the registered version</span>
+    <span className="chip border-brick/40 bg-brick-soft text-brick"><i className="icon-warning" aria-hidden="true" />Modified: does not match the registered version</span>
   );
 }

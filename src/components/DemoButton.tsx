@@ -48,7 +48,7 @@ export default function DemoButton({ className, label = "Try the demo" }: Props)
       <button type="button" className={className} disabled={busy} onClick={openDemo}>
         {busy ? "Opening demo…" : label}
       </button>
-      {error && <span role="alert" className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</span>}
+      {error && <span role="alert" className="mt-2 rounded-lg bg-brick-soft px-3 py-2 text-sm text-brick">{error}</span>}
     </span>
   );
 }

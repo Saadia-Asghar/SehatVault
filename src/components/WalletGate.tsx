@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { FUJI, getEthereum, metamaskDeepLink, shortAddress, switchToFuji, type Eth } from "@/lib/wallet";
-import Icon from "@/components/Icon";
 
 export type WalletState = {
   eth: Eth | null | undefined; // undefined = still checking
@@ -45,10 +44,10 @@ export function WalletBadge({ wallet }: { wallet: WalletState }) {
       href={`${FUJI.blockExplorerUrls[0]}/address/${wallet.account}`}
       target="_blank"
       rel="noreferrer"
-      className="badge gap-1 bg-teal-50 text-brand"
+      className="chip min-h-8 gap-1.5 text-xs"
       title="Connected MetaMask wallet on Avalanche Fuji"
     >
-      <span className="h-2 w-2 rounded-full bg-emerald-500" /> Fuji · {shortAddress(wallet.account)}
+      <span className="h-2 w-2 rounded-full bg-moss" aria-hidden="true" /> Fuji · {shortAddress(wallet.account)}
     </a>
   );
 }
@@ -74,7 +73,7 @@ export default function WalletGate({ wallet }: { wallet: WalletState }) {
   }, [wallet.eth]);
 
   if (wallet.eth === undefined) {
-    return <div className="grid min-h-[50dvh] place-items-center text-slate-500">Checking wallet…</div>;
+    return <div className="grid min-h-[50dvh] place-items-center text-oyster-deep">Checking wallet…</div>;
   }
 
   const wrongNetwork = !!wallet.account && wallet.chainId !== FUJI.chainId;
@@ -82,22 +81,22 @@ export default function WalletGate({ wallet }: { wallet: WalletState }) {
   return (
     <div className="mx-auto grid min-h-[60dvh] max-w-md place-items-center">
       <div className="card w-full space-y-4 text-center">
-        <div className="flex justify-center"><Icon name="wallet" className="h-12 w-12 text-brand" /></div>
-        <h2 className="font-display text-xl font-extrabold">
+        <span className="mx-auto grid size-16 place-items-center rounded-full border border-line-strong text-3xl text-cedar"><i className="icon-wallet" aria-hidden="true" /></span>
+        <h2 className="display text-[1.9rem]">
           {wrongNetwork ? "Switch to Avalanche Fuji" : "Connect your wallet"}
         </h2>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-cedar/80">
           SehatVault records the integrity of your documents and every share on the Avalanche Fuji testnet. Connect
           MetaMask on Fuji to continue. You don&apos;t pay any gas — transactions are sponsored.
         </p>
 
         {!wallet.eth ? (
           <div className="space-y-2">
-            <a href={metamaskDeepLink()} className="btn-primary block">Open in MetaMask app</a>
-            <a href="https://metamask.io/download/" target="_blank" rel="noreferrer" className="btn-secondary block">
+            <a href={metamaskDeepLink()} className="btn-primary w-full">Open in MetaMask app</a>
+            <a href="https://metamask.io/download/" target="_blank" rel="noreferrer" className="btn-secondary w-full">
               Install MetaMask for your browser
             </a>
-            <p className="text-xs text-slate-500">On a phone, open SehatVault inside the MetaMask app browser.</p>
+            <p className="text-sm text-oyster-deep">On a phone, open SehatVault inside the MetaMask app browser.</p>
           </div>
         ) : wrongNetwork ? (
           <button className="btn-primary w-full" disabled={busy} onClick={() => switchToFuji(wallet.eth!).catch((e) => setError((e as Error).message))}>
@@ -109,8 +108,8 @@ export default function WalletGate({ wallet }: { wallet: WalletState }) {
           </button>
         )}
 
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-        <p className="text-xs text-slate-500">Network: Avalanche Fuji C-Chain (chain ID 43113)</p>
+        {error && <p role="alert" className="rounded-xl border border-brick/30 bg-brick-soft p-3 text-sm text-brick">{error}</p>}
+        <p className="text-sm text-oyster-deep">Network: Avalanche Fuji C-Chain (chain ID 43113)</p>
       </div>
     </div>
   );

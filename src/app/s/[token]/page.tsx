@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { docLabel, formatDate } from "@/lib/types";
 import { api, supabase } from "@/lib/client";
+import { Wordmark } from "@/components/ui";
 import DoctorEntryBadge from "@/components/DoctorEntryBadge";
-import Icon from "@/components/Icon";
 
 type MedicationDraft = { name: string; dose: string; frequency: string; duration: string };
 type EntryDraft = {
@@ -163,10 +163,11 @@ export default function DoctorView() {
           }}
         >
           <div>
-            <span className="font-display text-xl font-extrabold">Sehat<span className="text-brand">Vault</span></span>
-            <p className="mt-2 text-sm text-slate-600">Optionally identify yourself before opening these shared records.</p>
+            <Wordmark />
+            <h1 className="display mt-6 text-[2rem]">Shared medical papers</h1>
+            <p className="mt-2 text-cedar/80">A patient shared these papers with you. You can add your name before opening them.</p>
           </div>
-          <label className="block space-y-1 text-sm font-medium">
+          <label className="block space-y-1 text-sm font-bold">
             Your name / clinic (optional)
             <input
               className="input mt-1 w-full"
@@ -177,24 +178,24 @@ export default function DoctorView() {
               autoComplete="organization"
             />
           </label>
-          <button className="btn-primary w-full" type="submit">Open shared records</button>
+          <button className="btn-primary w-full" type="submit">Open shared papers<i className="icon-arrow-right" aria-hidden="true" /></button>
         </form>
       </div>
     );
   }
 
-  if (!view) return <div className="grid min-h-dvh place-items-center text-slate-500">Loading shared records…</div>;
+  if (!view) return <div className="grid min-h-dvh place-items-center text-oyster-deep" role="status">Loading shared papers…</div>;
 
   if (view.state !== "active") {
     return (
       <div className="mx-auto grid min-h-dvh max-w-md place-items-center px-6 text-center">
-        <div className="card space-y-2">
-          <div className="flex justify-center"><Icon name="lock" className="h-12 w-12 text-brand" /></div>
-          <p className="font-display text-xl font-bold">{MESSAGES[view.state]}</p>
+        <div className="card flex flex-col items-center gap-3 py-10">
+          <span className="grid size-16 place-items-center rounded-full border border-line-strong text-3xl"><i className="icon-lock" aria-hidden="true" /></span>
+          <p className="font-display text-2xl font-bold">{MESSAGES[view.state]}</p>
           {RETRYABLE.has(view.state) ? (
             <button className="btn-secondary" onClick={retry}>Try again</button>
           ) : (
-            <p className="text-sm text-slate-600">Ask the patient to share a new QR code from SehatVault.</p>
+            <p className="text-cedar/80">Ask the patient to share a new QR code from SehatVault.</p>
           )}
         </div>
       </div>
@@ -202,71 +203,76 @@ export default function DoctorView() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 px-4 py-6">
-      <header className="space-y-1">
-        <span className="font-display text-xl font-extrabold">Sehat<span className="text-brand">Vault</span></span>
-        <p className="text-sm text-slate-600">
-          Shared by <b>{view.patient}</b> · shared access ·{" "}
-          <span className="font-semibold text-brand" title={new Date(view.expires_at).toLocaleString()}>
+    <div className="mx-auto max-w-3xl space-y-8 px-4 py-6 sm:px-6">
+      <header className="space-y-6">
+        <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
+          <Wordmark />
+          <span className="chip-data" title={new Date(view.expires_at).toLocaleString()}>
+            <i className="icon-clock" aria-hidden="true" />
             {timeLeft(view.expires_at, now)}
           </span>
-        </p>
+        </div>
+        <div>
+          <p className="text-oyster-deep">Shared by the patient</p>
+          <h1 className="display text-[clamp(2.2rem,6vw,3.4rem)]">{view.patient}</h1>
+          <p className="mt-2 text-cedar/80">{view.records.length} {view.records.length === 1 ? "paper" : "papers"} shared for this visit. Read only.</p>
+        </div>
       </header>
 
       {view.brief && (
-        <section className="card">
-          <h2 className="mb-2 font-display text-lg font-bold">Consultation brief</h2>
-          <p className="whitespace-pre-wrap text-sm">{view.brief}</p>
-          <p className="mt-2 text-xs text-slate-500">Prepared by AI from the patient&apos;s own records. Check against the original documents below.</p>
+        <section className="panel-data">
+          <h2 className="mb-3 flex items-center gap-2 font-display text-xl font-bold"><i className="icon-notebook text-data-ink" aria-hidden="true" />Consultation brief</h2>
+          <p dir="auto" className="whitespace-pre-wrap leading-relaxed">{view.brief}</p>
+          <p className="mt-3 text-sm text-data-ink">Prepared by AI from the patient&apos;s own records. Check against the original documents below.</p>
         </section>
       )}
 
       <section className="space-y-3">
-        <h2 className="font-display text-lg font-bold">Shared records ({view.records.length})</h2>
+        <h2 className="group-label">Shared papers</h2>
         {view.records.map((r) => (
-          <div key={r.id} className="card space-y-2">
-            <div className="flex items-start justify-between">
+          <article key={r.id} className="card space-y-3">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-xs font-semibold uppercase text-brand">{docLabel(r.doc_type)}</div>
-                <div className="font-semibold">{formatDate(r.doc_date)}</div>
-                <div className="text-sm text-slate-600">{[r.doctor, r.facility].filter(Boolean).join(" · ")}</div>
-                {r.doctor_verified && <DoctorEntryBadge explorer={r.explorer} />}
+                <p className="text-sm font-bold text-oyster-deep">{docLabel(r.doc_type)}</p>
+                <h3 className="font-display text-xl font-bold">{formatDate(r.doc_date)}</h3>
+                <p className="text-cedar/80">{[r.doctor, r.facility].filter(Boolean).join(" · ")}</p>
+                {r.doctor_verified && <div className="mt-1"><DoctorEntryBadge explorer={r.explorer} /></div>}
               </div>
-              {r.anchored && <span className="badge bg-teal-50 text-brand">✓ Integrity anchored</span>}
+              {r.anchored && <span className="badge shrink-0"><i className="icon-shield-check" aria-hidden="true" />Integrity anchored</span>}
             </div>
-            {r.summary && <p className="text-sm">{r.summary}</p>}
+            {r.summary && <p dir="auto">{r.summary}</p>}
             {r.medications.length > 0 && (
-              <ul className="list-disc pl-5 text-sm">
+              <ul className="list-disc space-y-0.5 pl-5">
                 {r.medications.map((m, i) => (
                   <li key={i}>{[m.name, m.dose, m.frequency, m.duration].filter(Boolean).join(" · ")}</li>
                 ))}
               </ul>
             )}
             {r.lab_results.length > 0 && (
-              <ul className="list-disc pl-5 text-sm">
+              <ul className="flex flex-wrap gap-1.5">
                 {r.lab_results.map((l, i) => (
-                  <li key={i}>{l.test_name}: {l.value ?? "?"} {l.unit ?? ""}</li>
+                  <li key={i} className="chip-data num">{l.test_name}: {l.value ?? "?"} {l.unit ?? ""}</li>
                 ))}
               </ul>
             )}
-            {r.file_url && <a href={r.file_url} target="_blank" rel="noopener noreferrer" className="text-sm text-brand underline">Open original document ↗</a>}
-          </div>
+            {r.file_url && <a href={r.file_url} target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-10 px-4 text-sm"><i className="icon-doc" aria-hidden="true" />Open original paper</a>}
+          </article>
         ))}
       </section>
 
       {doctorVerified && new Date(view.expires_at).getTime() > now && (
         <section className="card space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-bold">Doctor entry</h2>
+            <h2 className="font-display text-xl font-bold">Doctor entry</h2>
             <button className="btn-secondary" disabled={entrySent} onClick={() => setEntryOpen((open) => !open)}>
               {entrySent ? "Sent for approval" : "Add note / prescription"}
             </button>
           </div>
-          {entrySent && <p className="text-sm text-brand">Sent to the patient for approval. It will appear in their timeline only after they accept it.</p>}
-          {entryError && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{entryError}</p>}
+          {entrySent && <p className="text-sm text-cedar">Sent to the patient for approval. It will appear in their timeline only after they accept it.</p>}
+          {entryError && <p role="alert" className="rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{entryError}</p>}
           {entryOpen && !entrySent && (
             <form className="space-y-3" onSubmit={submitEntry}>
-              <label className="block space-y-1 text-sm font-medium">
+              <label className="block space-y-1 text-sm font-bold">
                 Entry type
                 <select
                   className="input"
@@ -277,23 +283,23 @@ export default function DoctorView() {
                   <option value="prescription">Prescription</option>
                 </select>
               </label>
-              <label className="block space-y-1 text-sm font-medium">
+              <label className="block space-y-1 text-sm font-bold">
                 Date
                 <input className="input" type="date" required value={entry.doc_date} onChange={(event) => setEntry({ ...entry, doc_date: event.target.value })} />
               </label>
-              <label className="block space-y-1 text-sm font-medium">
+              <label className="block space-y-1 text-sm font-bold">
                 Diagnosis
                 <textarea className="input" required maxLength={2000} rows={2} value={entry.diagnosis} onChange={(event) => setEntry({ ...entry, diagnosis: event.target.value })} />
               </label>
-              <label className="block space-y-1 text-sm font-medium">
+              <label className="block space-y-1 text-sm font-bold">
                 Notes
                 <textarea className="input" maxLength={8000} rows={4} value={entry.notes} onChange={(event) => setEntry({ ...entry, notes: event.target.value })} />
               </label>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold">Medications</h3>
+                  <h3 className="text-sm font-bold">Medications</h3>
                   <button
-                    className="text-sm text-brand underline"
+                    className="btn-ghost min-h-10 px-3 text-sm"
                     type="button"
                     onClick={() => setEntry({ ...entry, medications: [...entry.medications, { name: "", dose: "", frequency: "", duration: "" }] })}
                   >
@@ -323,7 +329,7 @@ export default function DoctorView() {
                         medications[index] = { ...medication, duration: event.target.value };
                         setEntry({ ...entry, medications });
                       }} />
-                      <button className="text-red-600" type="button" onClick={() => setEntry({
+                      <button className="btn-danger shrink-0" type="button" onClick={() => setEntry({
                         ...entry,
                         medications: entry.medications.filter((_, medicationIndex) => medicationIndex !== index),
                       })}>Remove</button>
@@ -339,11 +345,11 @@ export default function DoctorView() {
         </section>
       )}
 
-      <footer className="space-y-1 pb-8 text-xs text-slate-500">
+      <footer className="space-y-1 border-t border-line pb-8 pt-4 text-sm text-oyster-deep">
         <p>Not medical advice. Information comes from documents uploaded by the patient.</p>
         <p>
           This visit was recorded as an access event on Avalanche.{" "}
-          {view.contract && <a className="underline" href={view.contract} target="_blank" rel="noreferrer">Contract ↗</a>}
+          {view.contract && <a className="underline" href={view.contract} target="_blank" rel="noreferrer">Contract on Avalanche</a>}
         </p>
       </footer>
     </div>

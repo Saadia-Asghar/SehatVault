@@ -1,38 +1,234 @@
 @import "tailwindcss";
+@import "./icons.css";
 
+/*
+  SehatVault design tokens.
+  Palette: Merino / Kangaroo / Oyster / Rifle Green / Cedar (the hackathon kit),
+  plus one sea-glass "data" accent that appears only on health values, trends and source chips.
+  Contrast on Merino / Paper is noted beside every pairing used for text.
+*/
 @theme {
-  --color-brand: #087f75;
-  --color-brand-ink: #123e38;
-  --color-brand-bg: #f0fdfa;
-  --font-display: var(--font-manrope), system-ui, sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  /* Kit primitives */
+  --color-merino: #f1f1ec;
+  --color-paper: #fafaf7;
+  --color-kangaroo: #d0c7b3;
+  --color-oyster: #939474; /* fills, borders, icons only (2.75 on merino) */
+  --color-oyster-deep: #6b6c52; /* muted text: 4.8 merino, 5.2 paper */
+  --color-rifle: #43442b; /* primary actions: merino on it 8.8 */
+  --color-rifle-2: #55563a; /* rifle hover */
+  --color-cedar: #292728; /* text: 13.1 merino, 14.2 paper */
+  --color-line: #dedbd0; /* hairlines */
+  --color-line-strong: #c9c5b6;
+
+  /* Data accent (the pin's sea-glass teal, darkened where it carries meaning) */
+  --color-data-ink: #2f6b67; /* data text: 5.4 merino, 5.9 paper, 5.1 data-soft */
+  --color-data: #4a8a84; /* bars and marks: 3.5 merino, 3.8 paper */
+  --color-data-soft: #e1ede9; /* chip and panel fill */
+  --color-data-mist: #b1d6cf; /* decoration only, never carries meaning */
+
+  /* Status, earthy to sit with the greens */
+  --color-brick: #a23b2a; /* 5.8 merino */
+  --color-brick-soft: #f3e2dc;
+  --color-moss: #5a6e2f; /* 5.0 merino */
+  --color-moss-soft: #e6ebd9;
+  --color-sand: #ece6d8; /* notice fill (kangaroo tint) */
+
+  /* Compatibility aliases for older class names */
+  --color-brand: #43442b;
+  --color-brand-ink: #292728;
+  --color-brand-bg: #f1f1ec;
+
+  --font-sans: var(--font-sulphur), "Avenir Next", "Century Gothic", system-ui, sans-serif;
+  --font-display: var(--font-sulphur), "Avenir Next", "Century Gothic", system-ui, sans-serif;
+  --font-urdu: var(--font-nastaliq), "Noto Nastaliq Urdu", "Geeza Pro", serif;
+
+  --radius-card: 1.125rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-spin-slow: spin 28s linear infinite;
+}
+
+/* Sulphur Point runs small: lift the root one step so every rem-based size stays readable. */
+html {
+  font-size: 106.25%;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--color-brand-bg);
-  color: var(--color-brand-ink);
+  background: var(--color-merino);
+  color: var(--color-cedar);
+  line-height: 1.6;
+}
+
+/* Browser surfaces carry the palette too. */
+::selection {
+  background: var(--color-data-mist);
+  color: var(--color-cedar);
+}
+input,
+textarea {
+  caret-color: var(--color-rifle);
+}
+* {
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+:focus-visible {
+  outline: 2.5px solid var(--color-rifle);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Urdu and other right-to-left text gets a Nastaliq face and room for its tall ascenders. */
+:where([lang="ur"], [dir="rtl"]) {
+  font-family: var(--font-urdu);
+  line-height: 2.1;
 }
 
 @layer components {
+  /* Surfaces */
   .card {
-    @apply rounded-2xl border border-teal-100 bg-white p-4 shadow-sm;
+    @apply rounded-[var(--radius-card)] border border-line bg-paper p-5;
   }
+  .card-quiet {
+    @apply rounded-[var(--radius-card)] border border-line bg-transparent p-5;
+  }
+  .panel-data {
+    @apply rounded-[var(--radius-card)] border border-data-mist bg-data-soft p-5;
+  }
+
+  /* Display type: the pin's light uppercase voice */
+  .display {
+    @apply font-display font-light uppercase leading-[0.98] tracking-[-0.02em] text-cedar;
+  }
+  .title {
+    @apply font-display text-2xl font-bold leading-tight text-cedar;
+  }
+  .group-label {
+    @apply text-sm font-bold text-oyster-deep;
+  }
+
+  /* Buttons: pills */
   .btn-primary {
-    @apply rounded-xl bg-brand px-4 py-3 font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-50;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-rifle px-6 font-bold text-merino transition-[background-color,transform] duration-150 ease-out hover:bg-rifle-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100;
   }
   .btn-secondary {
-    @apply rounded-xl border border-teal-200 bg-white px-4 py-2 font-semibold text-brand transition hover:bg-teal-50 disabled:opacity-50;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-oyster-deep bg-transparent px-6 font-bold text-cedar transition-[background-color,transform] duration-150 ease-out hover:bg-cedar/5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-ghost {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-4 font-bold text-cedar transition-colors duration-150 hover:bg-cedar/5 disabled:opacity-45;
   }
   .btn-danger {
-    @apply rounded-xl border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-brick/50 bg-transparent px-4 text-sm font-bold text-brick transition-colors duration-150 hover:bg-brick-soft disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  /* Chips: the pin's outlined pills. Data chips carry health values and their sources. */
+  .chip {
+    @apply inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line-strong bg-paper px-3 text-sm font-bold text-cedar;
+  }
+  .chip-data {
+    @apply inline-flex min-h-8 items-center gap-1.5 rounded-full border border-data-mist bg-data-soft px-3 text-sm font-bold text-data-ink;
   }
   .badge {
-    @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center gap-1 rounded-full border border-line-strong px-2.5 py-0.5 text-xs font-bold text-oyster-deep;
   }
+
+  /* Forms */
   .input {
-    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand;
+    @apply min-h-12 w-full rounded-xl border border-oyster bg-paper px-4 text-base text-cedar outline-none transition-colors duration-150 placeholder:text-oyster-deep focus:border-rifle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rifle;
   }
   .label {
-    @apply mb-1 block text-xs font-semibold text-slate-600;
+    @apply mb-1.5 block text-sm font-bold text-cedar;
+  }
+
+  /* Native selects: drop the browser arrow, draw a line chevron with room to breathe */
+  select.input {
+    @apply appearance-none bg-no-repeat pr-11;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23292728' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-size: 1rem;
+  }
+
+  /* Stat cards: label, value, unit, mini chart */
+  .stat {
+    @apply flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-paper p-4;
+  }
+  .stat-value {
+    @apply font-display text-3xl font-bold leading-none tabular-nums text-cedar;
+  }
+  .stat-unit {
+    @apply text-sm font-normal text-oyster-deep;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* The one authored moment: health bars settle into place, starting already visible. */
+@keyframes sv-bar-rise {
+  from {
+    transform: scaleY(0.55);
+    opacity: 0.6;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.sv-bar {
+  transform-origin: bottom;
+  animation: sv-bar-rise 900ms var(--ease-out-expo) both;
+}
+
+/* Headline transition: each word rises out of a mask; the last one lands slightly low and faded, then settles. */
+.sv-rise-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+}
+.sv-rise {
+  display: inline-block;
+  animation: sv-rise 1100ms var(--ease-out-expo) both;
+}
+.sv-rise-drop {
+  animation-name: sv-rise-drop;
+  animation-duration: 1600ms;
+}
+@keyframes sv-rise {
+  from { transform: translateY(105%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes sv-rise-drop {
+  0% { transform: translateY(105%); opacity: 0; }
+  60% { transform: translateY(0.18em); opacity: 0.45; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* Icons: Simple Line Icons only, sized from the surrounding text. */
+[class^="icon-"],
+[class*=" icon-"] {
+  font-size: 1.15em;
+  line-height: 1;
+  vertical-align: -0.14em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -5,8 +5,9 @@ import AppShell from "@/components/AppShell";
 import RecordCard from "@/components/RecordCard";
 import PendingDoctorEntries from "@/components/PendingDoctorEntries";
 import { api } from "@/lib/client";
-import type { RecordRow } from "@/lib/types";
-import Icon, { type IconName } from "@/components/Icon";
+import { formatDate, type RecordRow } from "@/lib/types";
+import { currentMedicines, labTrends } from "@/lib/health";
+import { Icon, MiniBars, Stat } from "@/components/ui";
 
 type Share = { id: string; state: "active" | "expired" | "revoked"; record_count: number; views: number; expires_at: string; created_at: string };
 type ChainStatus = {
@@ -17,6 +18,12 @@ type ChainStatus = {
   relayerBalance: string | null;
   funded: boolean;
   deployed: boolean;
+};
+
+const STATE_CHIP: Record<Share["state"], string> = {
+  active: "chip-data",
+  expired: "chip text-oyster-deep",
+  revoked: "chip border-brick/40 bg-brick-soft text-brick",
 };
 
 export default function Dashboard() {
@@ -57,166 +64,186 @@ export default function Dashboard() {
     }
   }
 
-  const active = shares.filter((s) => s.state === "active");
+  const active = shares.filter((s) => s.state === "active").length;
   const views = shares.reduce((n, s) => n + (s.views ?? 0), 0);
-  const verified = records?.filter((r) => r.tx_hash).length ?? 0;
+  const trends = records ? labTrends(records) : [];
+  const medicines = records ? currentMedicines(records) : null;
+  const verified = records?.filter((r) => r.tx_hash).length;
   const empty = records?.length === 0;
 
   return (
     <AppShell>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold lg:text-3xl">Assalam-o-Alaikum</h1>
-          <p className="text-slate-600">Your medical history, organised, verified and under your control.</p>
-        </div>
-        <Link href="/upload" className="btn-primary hidden sm:inline-block">+ Add a document</Link>
+      <h1 className="display text-[clamp(1.9rem,8.4vw,2.6rem)]">Assalam-o-Alaikum</h1>
+      <p className="mt-1 text-lg text-cedar/80">Your medical history, under your control.</p>
+
+      <div className="mt-5 flex flex-wrap gap-3">
+        <Link href="/upload" className="btn-primary">
+          <Icon name="camera" />
+          Scan a paper
+        </Link>
+        <Link href="/agent" className="btn-secondary">
+          <Icon name="bubble" />
+          Ask Sehat AI
+        </Link>
       </div>
 
-      <PendingDoctorEntries onAccepted={loadRecords} />
-      {chain && !chain.configured && <ChainSetupBanner chain={chain} />}
-      {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon="folder" label="Records" value={records?.length ?? "–"} />
-        <Stat icon="chain" label="Verified on Avalanche" value={records ? verified : "–"} />
-        <Stat icon="link" label="Active shares" value={active.length} />
-        <Stat icon="doctor" label="Doctor views" value={views} />
-      </div>
-
-      <div className="mb-8 grid gap-3 sm:grid-cols-3">
-        <Action href="/upload" icon="camera" title="Scan a document" text="Photo or PDF, even old handwritten prescriptions." />
-        <Action href="/agent" icon="sparkles" title="Prepare a visit" text="Sehat AI builds a cited brief for your next doctor." />
-        <Action href="/timeline" icon="calendar" title="See your timeline" text="Every visit, medicine and test, year by year." />
+      <div className="mt-6 space-y-4">
+        <PendingDoctorEntries onAccepted={loadRecords} />
+        {chain && !chain.configured && <ChainSetupBanner chain={chain} />}
+        {error && (
+          <p role="alert" className="flex gap-2 rounded-xl border border-brick/30 bg-brick-soft p-3 text-sm text-brick">
+            <Icon name="warning" className="mt-0.5" />
+            {error}
+            <button type="button" className="ml-auto font-bold underline" onClick={loadRecords}>Try again</button>
+          </p>
+        )}
       </div>
 
       {empty ? (
         <GetStarted onSamples={loadSamples} seeding={seeding} />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <section className="lg:col-span-2">
-            <div className="mb-2 flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold">Recent records</h2>
-              <Link href="/timeline" className="text-sm text-brand">See all</Link>
-            </div>
-            <div className="grid gap-3 md:grid-cols-2">
-              {records === null && !error && <p className="text-slate-500">Loading…</p>}
-              {records?.slice(0, 4).map((r) => <RecordCard key={r.id} r={r} />)}
+        <>
+          <section aria-labelledby="your-health" className="mt-8">
+            <h2 id="your-health" className="group-label mb-3">Your health</h2>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {trends.map((t) => (
+                <Stat key={t.test} icon="graph" label={t.test} value={t.latest.value} unit={t.unit}>
+                  {t.points.length > 1 && (
+                    <MiniBars unit={t.unit} bars={t.points.map((p) => ({ label: p.date.slice(0, 4), value: p.value }))} />
+                  )}
+                  <span className="text-sm text-oyster-deep">{formatDate(t.latest.date)}</span>
+                </Stat>
+              ))}
+              <Stat icon="pill" label="Medicines now" value={medicines?.names.length ?? "–"} className="col-span-2 sm:col-span-1">
+                {medicines ? (
+                  <>
+                    <ul className="flex flex-wrap gap-1.5">
+                      {medicines.names.map((name) => <li key={name} className="chip">{name}</li>)}
+                    </ul>
+                    <span className="mt-auto text-sm text-oyster-deep">From {formatDate(medicines.date)}</span>
+                  </>
+                ) : (
+                  <p className="text-sm text-oyster-deep">No prescription yet</p>
+                )}
+              </Stat>
+              <Stat icon="docs" label="Papers" value={records?.length ?? "–"}>
+                <p className="text-sm text-oyster-deep">{verified ?? "–"} verified on Avalanche</p>
+              </Stat>
+              <Stat icon="share" label="Active shares" value={active}>
+                <Link href="/share" className="text-sm font-bold underline">Manage</Link>
+              </Stat>
+              <Stat icon="eye" label="Doctor views" value={views}>
+                <p className="text-sm text-oyster-deep">Every view is logged</p>
+              </Stat>
             </div>
           </section>
 
-          <aside className="space-y-4">
-            <div className="card space-y-2">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display font-bold">Shared with doctors</h2>
-                <Link href="/share" className="text-sm text-brand">Manage</Link>
+          <div className="mt-10 grid gap-8 lg:grid-cols-3">
+            <section aria-labelledby="recent" className="lg:col-span-2">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 id="recent" className="group-label">Recent papers</h2>
+                <Link href="/timeline" className="btn-ghost min-h-10 px-3 text-sm">
+                  See all
+                  <Icon name="arrow-right" />
+                </Link>
               </div>
-              {shares.length === 0 ? (
-                <p className="text-sm text-slate-600">
-                  Nothing shared yet. Ask <Link href="/agent" className="text-brand underline">Sehat AI</Link> to prepare a visit and create a QR.
-                </p>
-              ) : (
-                <ul className="space-y-2 text-sm">
-                  {shares.slice(0, 4).map((s) => (
-                    <li key={s.id} className="flex items-center justify-between gap-2">
-                      <span>{s.record_count} records · {s.views} view{s.views === 1 ? "" : "s"}</span>
-                      <span
-                        className={`badge ${s.state === "active" ? "bg-teal-50 text-brand" : s.state === "revoked" ? "bg-red-50 text-red-700" : "bg-slate-100 text-slate-600"}`}
-                      >
-                        {s.state}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                {records === null && !error && <p className="text-oyster-deep" role="status">Loading your papers…</p>}
+                {records?.slice(0, 4).map((r) => <RecordCard key={r.id} r={r} />)}
+              </div>
+            </section>
 
-            <div className="card space-y-2 text-sm">
-              <h2 className="font-display font-bold">Your vault on Avalanche</h2>
-              <p className="text-slate-600">
-                Each document gets a tamper-proof fingerprint and every share is a time-limited permission on the Fuji testnet. No
-                medical data goes on-chain.
-              </p>
-              <ChainLine chain={chain} />
-              <Link href="/privacy" className="text-brand underline">Verify a document →</Link>
-            </div>
-          </aside>
-        </div>
+            <aside className="space-y-6">
+              <section aria-labelledby="shared" className="border-t border-cedar/70 pt-4">
+                <div className="flex items-center justify-between">
+                  <h2 id="shared" className="font-display text-lg font-bold">Shared with doctors</h2>
+                  <Link href="/share" className="text-sm font-bold underline">Manage</Link>
+                </div>
+                {shares.length === 0 ? (
+                  <p className="mt-2 text-sm text-oyster-deep">Nothing shared yet.</p>
+                ) : (
+                  <ul className="mt-3 divide-y divide-line text-sm">
+                    {shares.slice(0, 4).map((s) => (
+                      <li key={s.id} className="flex items-center justify-between gap-2 py-2">
+                        <span className="num">{s.record_count} papers · {s.views} {s.views === 1 ? "view" : "views"}</span>
+                        <span className={`${STATE_CHIP[s.state]} min-h-7 px-2.5 text-xs capitalize`}>{s.state}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section aria-labelledby="vault" className="border-t border-cedar/70 pt-4 text-sm">
+                <h2 id="vault" className="font-display text-lg font-bold">Your vault on Avalanche</h2>
+                <p className="mt-1 text-oyster-deep">Fingerprints and share times only. No medical data on-chain.</p>
+                <ChainLine chain={chain} />
+                <Link href="/privacy" className="mt-2 inline-flex items-center gap-1 font-bold underline">
+                  <Icon name="shield-check" />
+                  Verify a paper
+                </Link>
+              </section>
+            </aside>
+          </div>
+        </>
       )}
     </AppShell>
   );
 }
 
-function Stat({ icon, label, value }: { icon: IconName; label: string; value: number | string }) {
-  return (
-    <div className="card">
-      <Icon name={icon} className="h-5 w-5 text-brand" />
-      <div className="font-display text-2xl font-extrabold text-brand">{value}</div>
-      <div className="text-xs text-slate-600">{label}</div>
-    </div>
-  );
-}
-
-function Action({ href, icon, title, text }: { href: string; icon: IconName; title: string; text: string }) {
-  return (
-    <Link href={href} className="card group flex gap-3 transition hover:border-brand hover:shadow-md">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-brand"><Icon name={icon} /></span>
-      <span>
-        <span className="block font-semibold text-brand-ink group-hover:text-brand">{title}</span>
-        <span className="text-sm text-slate-600">{text}</span>
-      </span>
-    </Link>
-  );
-}
-
 const STEPS = [
-  { n: 1, title: "Add your papers", text: "Scan prescriptions and reports. AI reads them, you confirm, and each one is fingerprinted on Avalanche." },
-  { n: 2, title: "Ask Sehat AI", text: "Tell it about your next visit. It gathers the right records and writes a brief with sources." },
-  { n: 3, title: "Share with one QR", text: "You approve, the doctor scans, no app needed. Every view is logged and you can revoke anytime." },
+  { icon: "camera", title: "Add your papers", text: "Scan, check, saved." },
+  { icon: "bubble", title: "Ask Sehat AI", text: "A brief with sources." },
+  { icon: "qr-code", title: "Share one QR", text: "You approve. It closes." },
 ];
 
 function GetStarted({ onSamples, seeding }: { onSamples: () => void; seeding: boolean }) {
   return (
-    <section className="card space-y-5">
-      <div>
-        <h2 className="font-display text-xl font-bold">Get started in 3 steps</h2>
-        <p className="text-sm text-slate-600">Your vault is empty. Add your first document, or load sample records to explore every feature.</p>
-      </div>
-      <ol className="grid gap-3 md:grid-cols-3">
+    <section aria-labelledby="get-started" className="mt-8">
+      <h2 id="get-started" className="display text-[2rem]">Get started</h2>
+      <p className="mt-1 text-cedar/80">Your vault is empty. Add a paper, or load samples to explore.</p>
+      <ol className="mt-6 grid gap-6 sm:grid-cols-3">
         {STEPS.map((s) => (
-          <li key={s.n} className="rounded-xl bg-teal-50 p-4">
-            <span className="mb-2 grid h-8 w-8 place-items-center rounded-full bg-brand font-bold text-white">{s.n}</span>
-            <p className="font-semibold">{s.title}</p>
-            <p className="text-sm text-slate-600">{s.text}</p>
+          <li key={s.title} className="border-t border-cedar/70 pt-4">
+            <Icon name={s.icon} className="text-2xl text-oyster-deep" />
+            <p className="mt-3 font-display text-xl font-bold">{s.title}</p>
+            <p className="text-oyster-deep">{s.text}</p>
           </li>
         ))}
       </ol>
-      <div className="flex flex-wrap gap-3">
-        <Link href="/upload" className="btn-primary">Scan your first document</Link>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link href="/upload" className="btn-primary">
+          <Icon name="camera" />
+          Scan your first paper
+        </Link>
         <button className="btn-secondary" onClick={onSamples} disabled={seeding}>
-          {seeding ? "Loading 14 sample records…" : "Load sample records"}
+          {seeding ? "Loading 14 sample papers…" : "Load sample papers"}
         </button>
       </div>
-      <p className="text-xs text-slate-500">Sample records are fictional (2022–2026) and clearly marked. Not medical advice.</p>
+      <p className="mt-3 text-sm text-oyster-deep">Samples are fictional (2022–2026) and clearly marked. Not medical advice.</p>
     </section>
   );
 }
 
 function ChainLine({ chain }: { chain: ChainStatus | null }) {
-  if (!chain) return <p className="text-slate-500">Checking network…</p>;
+  if (!chain) return <p className="mt-2 text-oyster-deep">Checking network…</p>;
   return (
-    <ul className="space-y-1">
-      <li>Network: <b>Avalanche Fuji C-Chain</b></li>
+    <ul className="mt-3 space-y-1">
+      <li>Network: <b>Avalanche Fuji</b></li>
       <li>
         Contract:{" "}
         {chain.deployed && chain.contractUrl ? (
-          <a href={chain.contractUrl} target="_blank" rel="noreferrer" className="text-brand underline">
-            {chain.contract?.slice(0, 10)}… ↗
+          <a href={chain.contractUrl} target="_blank" rel="noreferrer" className="font-bold underline">
+            {chain.contract?.slice(0, 10)}…
           </a>
         ) : (
-          <span className="text-amber-700">not deployed yet</span>
+          <span className="text-brick">not deployed yet</span>
         )}
       </li>
-      <li>Status: {chain.configured ? <span className="text-emerald-700">● live</span> : <span className="text-amber-700">● setup pending</span>}</li>
+      <li className="flex items-center gap-1.5">
+        Status:
+        <span className={`size-2 rounded-full ${chain.configured ? "bg-moss" : "bg-kangaroo"}`} aria-hidden="true" />
+        <b>{chain.configured ? "live" : "setup pending"}</b>
+      </li>
     </ul>
   );
 }
@@ -228,9 +255,9 @@ function ChainSetupBanner({ chain }: { chain: ChainStatus }) {
       ? `the sponsor wallet needs test AVAX (balance ${chain.relayerBalance ?? "0"})`
       : "the SehatVault contract is not deployed yet";
   return (
-    <div role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-      <b>Avalanche setup pending:</b> {reason}. You can browse and organise records; saving proofs and QR sharing start working once
-      it is ready.
+    <div role="status" className="flex gap-2 rounded-xl border border-kangaroo bg-sand p-3 text-sm">
+      <Icon name="info" className="mt-0.5" />
+      <p><b>Avalanche setup pending:</b> {reason}. Browsing works; proofs and QR sharing start once it is ready.</p>
     </div>
   );
 }

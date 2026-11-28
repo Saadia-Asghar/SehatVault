@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T18:04:25.503678+00:00",
+  "title": "Design System: SehatVault",
+  "extensions": {
+    "colorMeta": {
+      "merino": {
+        "role": "neutral",
+        "displayName": "Merino",
+        "canonical": "#f1f1ec",
+        "tonalRamp": [
+          "#2a2a23",
+          "#4b4b3c",
+          "#6d6d54",
+          "#91916b",
+          "#a8a88e",
+          "#c0c0b0",
+          "#d9d9d1",
+          "#f3f3f1"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fafaf7",
+        "tonalRamp": [
+          "#2b2b21",
+          "#4f4f38",
+          "#74744e",
+          "#9a9a61",
+          "#afaf87",
+          "#c4c4ac",
+          "#dbdbcf",
+          "#f4f4f1"
+        ]
+      },
+      "kangaroo": {
+        "role": "neutral",
+        "displayName": "Kangaroo",
+        "canonical": "#d0c7b3",
+        "tonalRamp": [
+          "#2b2821",
+          "#4f4838",
+          "#74684d",
+          "#9b8960",
+          "#afa386",
+          "#c4bdac",
+          "#dbd7cf",
+          "#f4f3f1"
+        ]
+      },
+      "oyster": {
+        "role": "neutral",
+        "displayName": "Oyster",
+        "canonical": "#939474",
+        "tonalRamp": [
+          "#292923",
+          "#494a3d",
+          "#6b6b56",
+          "#8d8e6d",
+          "#a5a68f",
+          "#bebfb1",
+          "#d8d8d2",
+          "#f3f3f1"
+        ]
+      },
+      "oyster-deep": {
+        "role": "neutral",
+        "displayName": "Oyster Deep",
+        "canonical": "#6b6c52",
+        "tonalRamp": [
+          "#292923",
+          "#494a3d",
+          "#6b6c55",
+          "#8d8f6d",
+          "#a6a78f",
+          "#bfbfb1",
+          "#d8d9d2",
+          "#f3f3f1"
+        ]
+      },
+      "rifle": {
+        "role": "primary",
+        "displayName": "Rifle Green",
+        "canonical": "#43442b",
+        "tonalRamp": [
+          "#2b2b21",
+          "#4d4e39",
+          "#72734e",
+          "#979a62",
+          "#adae87",
+          "#c3c4ac",
+          "#dadbcf",
+          "#f3f4f1"
+        ]
+      },
+      "rifle-2": {
+        "role": "primary",
+        "displayName": "Rifle Hover",
+        "canonical": "#55563a",
+        "tonalRamp": [
+          "#2a2b22",
+          "#4c4d3a",
+          "#6f7151",
+          "#949665",
+          "#abac8a",
+          "#c1c2ae",
+          "#dadad0",
+          "#f3f3f1"
+        ]
+      },
+      "cedar": {
+        "role": "neutral",
+        "displayName": "Cedar",
+        "canonical": "#292728",
+        "tonalRamp": [
+          "#272626",
+          "#454243",
+          "#635e61",
+          "#817b7e",
+          "#9d999b",
+          "#b9b7b8",
+          "#d6d4d5",
+          "#f2f2f2"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dedbd0",
+        "tonalRamp": [
+          "#2a2822",
+          "#4c483b",
+          "#6f6952",
+          "#938a68",
+          "#aaa48c",
+          "#c1bdaf",
+          "#d9d8d1",
+          "#f3f3f1"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#c9c5b6",
+        "tonalRamp": [
+          "#2a2823",
+          "#4b483c",
+          "#6d6854",
+          "#90886b",
+          "#a8a28e",
+          "#c0bcb0",
+          "#d9d7d1",
+          "#f3f3f1"
+        ]
+      },
+      "data-ink": {
+        "role": "tertiary",
+        "displayName": "Sea-Glass Ink",
+        "canonical": "#2f6b67",
+        "tonalRamp": [
+          "#1e2f2e",
+          "#315654",
+          "#40817c",
+          "#4daea8",
+          "#79bdb8",
+          "#a4ccca",
+          "#cbdfde",
+          "#f0f5f4"
+        ]
+      },
+      "data": {
+        "role": "tertiary",
+        "displayName": "Sea-Glass",
+        "canonical": "#4a8a84",
+        "tonalRamp": [
+          "#202d2c",
+          "#35524f",
+          "#487975",
+          "#58a39c",
+          "#80b5b0",
+          "#a8c8c5",
+          "#cedddb",
+          "#f0f4f4"
+        ]
+      },
+      "data-soft": {
+        "role": "tertiary",
+        "displayName": "Sea-Glass Wash",
+        "canonical": "#e1ede9",
+        "tonalRamp": [
+          "#212c28",
+          "#374f47",
+          "#4c7567",
+          "#5f9d88",
+          "#85b1a2",
+          "#abc5bc",
+          "#cfdbd7",
+          "#f1f4f3"
+        ]
+      },
+      "data-mist": {
+        "role": "tertiary",
+        "displayName": "Sea-Glass Mist",
+        "canonical": "#b1d6cf",
+        "tonalRamp": [
+          "#1f2d2b",
+          "#34524d",
+          "#477a70",
+          "#57a496",
+          "#80b6ac",
+          "#a8c8c2",
+          "#cdddda",
+          "#f0f4f3"
+        ]
+      },
+      "brick": {
+        "role": "status",
+        "displayName": "Brick",
+        "canonical": "#a23b2a",
+        "tonalRamp": [
+          "#331d19",
+          "#602f27",
+          "#913e30",
+          "#c74934",
+          "#ce7667",
+          "#d7a299",
+          "#e4cbc6",
+          "#f6f0ef"
+        ]
+      },
+      "brick-soft": {
+        "role": "status",
+        "displayName": "Brick Wash",
+        "canonical": "#f3e2dc",
+        "tonalRamp": [
+          "#31211b",
+          "#5b382c",
+          "#894d38",
+          "#bb6141",
+          "#c68670",
+          "#d1ac9e",
+          "#e1cfc9",
+          "#f5f1ef"
+        ]
+      },
+      "moss": {
+        "role": "status",
+        "displayName": "Moss",
+        "canonical": "#5a6e2f",
+        "tonalRamp": [
+          "#2a2f1d",
+          "#4a5730",
+          "#6d823f",
+          "#90b04c",
+          "#a8be78",
+          "#c0cda3",
+          "#d9dfcb",
+          "#f3f5f0"
+        ]
+      },
+      "moss-soft": {
+        "role": "status",
+        "displayName": "Moss Wash",
+        "canonical": "#e6ebd9",
+        "tonalRamp": [
+          "#292d1f",
+          "#4a5234",
+          "#6c7a47",
+          "#8fa457",
+          "#a7b680",
+          "#bfc8a8",
+          "#d9ddcd",
+          "#f3f4f0"
+        ]
+      },
+      "sand": {
+        "role": "neutral",
+        "displayName": "Sand",
+        "canonical": "#ece6d8",
+        "tonalRamp": [
+          "#2e291f",
+          "#544a33",
+          "#7d6c44",
+          "#a98f53",
+          "#b9a77d",
+          "#cabfa6",
+          "#ded9cc",
+          "#f4f3f0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Light uppercase section headings and app page titles."
+      },
+      "display-hero": {
+        "displayName": "Display Hero",
+        "purpose": "The landing hero headline only."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Standalone panel titles."
+      },
+      "headline-card": {
+        "displayName": "Card Headline",
+        "purpose": "Record dates, share counts, card headings."
+      },
+      "stat-value": {
+        "displayName": "Stat Value",
+        "purpose": "Health values in stat cards, tabular figures."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text on a 106.25% root."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels, group labels, chip and button text; sentence case."
+      },
+      "urdu": {
+        "displayName": "Urdu",
+        "purpose": "Automatic face for lang=ur or dir=rtl text."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Easing for the bar-settle moment."
+      },
+      {
+        "name": "sv-bar-rise",
+        "value": "900ms ease-out-expo, scaleY 0.55 to 1, opacity 0.6 to 1, stagger 120ms + 70ms per bar",
+        "purpose": "The one authored moment: health bars settling, starting already visible."
+      },
+      {
+        "name": "spin-slow",
+        "value": "28s linear infinite",
+        "purpose": "Landing Scan · Ask · Share badge rotation, motion-safe only."
+      },
+      {
+        "name": "state-transition",
+        "value": "150ms ease-out (background-color, transform scale 0.98 on press)",
+        "purpose": "Buttons, chips, navigation hover and press."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animation and transition durations collapse to 0.01ms",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "wordmark-edge",
+        "value": "1440px"
+      }
+    ],
+    "focus": {
+      "value": "outline: 2.5px solid #43442b; outline-offset: 3px; border-radius: 6px",
+      "purpose": "Global visible focus."
+    },
+    "browserChrome": {
+      "selection": "data-mist background, cedar text",
+      "caret": "rifle",
+      "scrollbar": "line-strong thumb on transparent",
+      "themeColor": "#F1F1EC"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Rifle Green pill for the one main action on a screen.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M1.5 5h3l1.2-2h4.6L11.5 5h3v8h-13z\"/><circle cx=\"8\" cy=\"8.8\" r=\"2.4\"/></svg>Scan a paper</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:0 1.5rem;border-radius:9999px;font-weight:700;font-size:1rem;cursor:pointer;transition:background-color 150ms ease-out, transform 150ms ease-out;font-family: var(--font-sulphur), 'Sulphur Point', 'Avenir Next', 'Century Gothic', system-ui, sans-serif;background:#43442b;color:#f1f1ec;border:none;} .ds-btn-primary:hover{background:#55563a;} .ds-btn-primary:active{transform:scale(.98);} .ds-btn-primary:focus-visible{outline:2.5px solid #43442b;outline-offset:3px;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined pill for the alternative action beside a primary.",
+      "html": "<button class=\"ds-btn-secondary\">Ask Sehat AI</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:0 1.5rem;border-radius:9999px;font-weight:700;font-size:1rem;cursor:pointer;transition:background-color 150ms ease-out, transform 150ms ease-out;font-family: var(--font-sulphur), 'Sulphur Point', 'Avenir Next', 'Century Gothic', system-ui, sans-serif;background:transparent;color:#292728;border:1px solid #6b6c52;} .ds-btn-secondary:hover{background:rgba(41,39,40,.05);} .ds-btn-secondary:active{transform:scale(.98);} .ds-btn-secondary:focus-visible{outline:2.5px solid #43442b;outline-offset:3px;}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Brick outlined pill for revoke and delete.",
+      "html": "<button class=\"ds-btn-danger\">Stop sharing</button>",
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:0 1.5rem;border-radius:9999px;font-weight:700;font-size:1rem;cursor:pointer;transition:background-color 150ms ease-out, transform 150ms ease-out;font-family: var(--font-sulphur), 'Sulphur Point', 'Avenir Next', 'Century Gothic', system-ui, sans-serif;min-height:2.75rem;padding:0 1rem;font-size:.875rem;background:transparent;color:#a23b2a;border:1px solid rgba(162,59,42,.5);} .ds-btn-danger:hover{background:#f3e2dc;} .ds-btn-danger:focus-visible{outline:2.5px solid #43442b;outline-offset:3px;}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Paper field with Oyster border; Rifle border and outline on focus.",
+      "html": "<label class=\"ds-label\">Doctor<input class=\"ds-input\" placeholder=\"Name on the paper\"></label>",
+      "css": ".ds-label{display:block;font-weight:700;font-size:.875rem;color:#292728;font-family: var(--font-sulphur), 'Sulphur Point', 'Avenir Next', 'Century Gothic', system-ui, sans-serif;} .ds-input{display:block;margin-top:.375rem;width:100%;min-height:3rem;padding:0 1rem;border-radius:.75rem;border:1px solid #939474;background:#fafaf7;color:#292728;font-size:1rem;font-weight:400;outline:none;transition:border-color 150ms;font-family: var(--font-sulphur), 'Sulphur Point', 'Avenir Next', 'Century Gothic', system-ui, sans-serif;} .ds-input::placeholder{color:#6b6c52;} .ds-input:focus{border-color:#43442b;} .ds-input:focus-visible{outline:2px solid #43442b;outline-offset:2px;}"
+    },
+    {
+      "name": "Proof Chip",
+      "kind": "chip",
+      "refersTo": "chip-data",
+      "description": "Sea-glass pill that carries a health value or citation back to its source paper.",
+      "html": "<span class=\"ds-chip-data\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 1.5h5.5L12.5 4.5v10h-8.5z\"/><path d=\"M9.5 1.5v3h3M6 8h4.5M6 10.5h4.5\"/></svg>Lab report · Mar 2026</span> <span class=\"ds-chip\">Metformin 500 mg</span>",
+      "css": ".ds-chip-data,.ds-chip{display:inline-flex;align-items:center;gap:.375rem;min-height:2rem;padding:0 .75rem;border-radius:9999px;font-size:.875rem;font-weight:700;font-family: var(--font-sulphur), 'Sulphur Point', 'Avenir Next', 'Century Gothic', system-ui, sans-serif;} .ds-chip-data{background:#e1ede9;border:1px solid #b1d6cf;color:#2f6b67;cursor:pointer;transition:background-color 150ms;} .ds-chip-data:hover{background:#b1d6cf;} .ds-chip{background:#fafaf7;border:1px solid #c9c5b6;color:#292728;}"
+    },
+    {
+      "name": "Record Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Paper card on a hairline, flat, with chips inside rather than nested boxes.",
+      "html": "<article class=\"ds-card\"><p class=\"ds-meta\">Lab report</p><h3 class=\"ds-h\">10 March 2026</h3><p class=\"ds-sub\">Indus Valley Diagnostics</p><span class=\"ds-badge\">Verified</span></article>",
+      "css": ".ds-card{border:1px solid #dedbd0;border-radius:1.125rem;background:#fafaf7;padding:1.25rem;color:#292728;font-family: var(--font-sulphur), 'Sulphur Point', 'Avenir Next', 'Century Gothic', system-ui, sans-serif;} .ds-meta{margin:0;font-size:.875rem;font-weight:700;color:#6b6c52;} .ds-h{margin:.25rem 0 0;font-size:1.25rem;font-weight:700;line-height:1.25;} .ds-sub{margin:.125rem 0 .75rem;color:rgba(41,39,40,.8);} .ds-badge{display:inline-flex;border:1px solid #c9c5b6;border-radius:9999px;padding:.125rem .625rem;font-size:.75rem;font-weight:700;color:#6b6c52;}"
+    },
+    {
+      "name": "Stat Card",
+      "kind": "custom",
+      "refersTo": "stat",
+      "description": "Signature: label with data icon, tabular value and unit, mini bars that settle in.",
+      "html": "<div class=\"ds-stat\"><p class=\"ds-stat-l\"><span class=\"ds-ico\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" aria-hidden=\"true\"><path d=\"M8 1.5C5.5 5 4 7.3 4 9.6a4 4 0 008 0C12 7.3 10.5 5 8 1.5z\"/></svg></span>HbA1c</p><p class=\"ds-stat-v\">7.1<span>%</span></p><div class=\"ds-bars\"><i style=\"height:100%\"></i><i style=\"height:91%\"></i><i class=\"on\" style=\"height:87%\"></i></div></div>",
+      "css": ".ds-stat{display:flex;flex-direction:column;gap:.5rem;width:12rem;border:1px solid #dedbd0;border-radius:1.125rem;background:#fafaf7;padding:1rem;color:#292728;font-family: var(--font-sulphur), 'Sulphur Point', 'Avenir Next', 'Century Gothic', system-ui, sans-serif;} .ds-stat-l{margin:0;display:flex;align-items:center;gap:.5rem;font-size:.875rem;font-weight:700;} .ds-ico{color:#2f6b67;display:inline-flex;} .ds-stat-v{margin:0;font-size:1.875rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;} .ds-stat-v span{margin-left:.375rem;font-size:.875rem;font-weight:400;color:#6b6c52;} .ds-bars{display:flex;align-items:flex-end;gap:.5rem;height:3.5rem;} .ds-bars i{flex:1;border-radius:4px 4px 0 0;background:rgba(74,138,132,.45);transform-origin:bottom;animation:ds-rise 900ms cubic-bezier(.16,1,.3,1) both;} .ds-bars i.on{background:#4a8a84;} @keyframes ds-rise{from{transform:scaleY(.55);opacity:.6}to{transform:scaleY(1);opacity:1}} @media (prefers-reduced-motion:reduce){.ds-bars i{animation:none;}}"
+    },
+    {
+      "name": "Bottom Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Phone tab bar: labelled line icons, active item bold Cedar with a small dot.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-tab on\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 7.5L8 2l6 5.5M3.5 6.5v7.5h9V6.5\"/></svg><span><b class=\"ds-dot\"></b>Home</span></a><a class=\"ds-tab\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M1.5 5h3l1.2-2h4.6L11.5 5h3v8h-13z\"/><circle cx=\"8\" cy=\"8.8\" r=\"2.4\"/></svg><span>Scan</span></a></nav>",
+      "css": ".ds-nav{display:grid;grid-template-columns:repeat(2,6rem);border-top:1px solid #dedbd0;background:#f1f1ec;font-family: var(--font-sulphur), 'Sulphur Point', 'Avenir Next', 'Century Gothic', system-ui, sans-serif;} .ds-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-height:4rem;font-size:.875rem;color:#6b6c52;text-decoration:none;cursor:pointer;transition:color 150ms;} .ds-tab:hover{color:#292728;} .ds-tab:focus-visible{outline:2.5px solid #43442b;outline-offset:3px;} .ds-tab.on{color:#292728;font-weight:700;} .ds-tab span{display:flex;align-items:center;gap:.25rem;} .ds-dot{width:.375rem;height:.375rem;border-radius:9999px;background:#292728;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Calm Lab Sheet",
+    "overview": "SehatVault takes a bag of loose clinic papers and hands it back as one quiet sheet you can hold. The ground is a warm off-white (Merino) with paper-white cards sitting on hairlines; ink is a soft near-black (Cedar); every action is a Rifle Green pill. The surfaces stay monochrome so that the only colour on the page is the patient's own health data and the proof behind it, set in a single sea-glass teal.\n\nThe voice is the user's hackathon kit spoken through the \"Health Lab\" pin layout: Sulphur Point in light uppercase for display lines, bold Sulphur Point at workhorse sizes for titles, labels and values; outlined pill chips with Simple Line Icons; stat cards that read as label, value with unit, then a small chart or source. Density is calm and phone-first: large touch targets (44 to 48px minimum), short lines, generous gaps between cards rather than boxes inside boxes.\n\nThis world refuses the mint-teal clinic template: teal-everything screens, emoji step cards or tab icons, shadowed cards, phone mockups and a centred CTA band.",
+    "keyCharacteristics": [
+      "Monochrome kit ground (Merino, Paper, Cedar, Oyster) with Rifle Green pill actions.",
+      "Light uppercase Sulphur Point display voice; bold Sulphur Point for everything that must be read fast.",
+      "Hairline cards, flat at rest, never nested.",
+      "One sea-glass data accent reserved for health values, trends, citation and source chips, and the active-share state.",
+      "Simple Line Icons only; no emoji anywhere.",
+      "One authored motion: health bars settling into place, plus a slow badge rotation on the landing."
+    ],
+    "rules": [
+      {
+        "name": "The Data-Only Colour Rule",
+        "body": "The sea-glass family appears only on health values, trend bars, citation and source chips, and the active-share state. It never colours navigation, wallet or network status, blockchain explainers, auth messages, feature lists or decoration. Test: cover every teal mark on the screen; if what remains is a value, a trend or a proof, it was allowed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast-Noted Rule",
+        "body": "Every colour used for text carries its measured ratio on Merino and Paper, and must clear 4.5:1. Oyster, Sea-Glass and Sea-Glass Mist are below that, so they mark shapes, borders and fills only.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Voice Rule",
+        "body": "Uppercase belongs to the light display voice only. Labels, chips, buttons and group labels stay sentence case and bold; there are no tracked-out small-caps labels above headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Every health value, count and countdown uses tabular figures so values line up across stat cards and timelines.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Cards are flat at rest and outlined with a 1px Hairline. No heavy or ambient drop shadows on cards, stats, panels or buttons.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No-Nesting Rule",
+        "body": "A card never sits inside a card. Inner grouping uses dividers, chips or a Sea-Glass Wash panel, not a second bordered box.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep working surfaces monochrome: Merino ground, Paper cards, Cedar text, Rifle Green pill actions.",
+      "Do reserve the sea-glass family for health values, trend bars, citation and source chips, and the active-share state.",
+      "Do separate cards with a 1px Hairline and tonal contrast, flat at rest.",
+      "Do set display lines in light (300) uppercase Sulphur Point with -0.02em tracking, and everything else in sentence case.",
+      "Do use Simple Line Icons for every interface icon, sized from the surrounding text (1.15em), with a text label beside any icon in navigation.",
+      "Do give every text colour at least 4.5:1 on its surface and note the ratio beside new pairings.",
+      "Do keep motion to the authored set: bars settling (900ms, ease-out-expo, staggered 70ms, starting at 55% height so they are never invisible), the 28s badge rotation, and 150ms colour and press transitions; all of it collapses under reduced motion.",
+      "Do switch any Urdu or right-to-left text to Noto Nastaliq Urdu with 2.1 line height."
+    ],
+    "donts": [
+      "Don't use the sea-glass accent on navigation, wallet or network status, blockchain or privacy explainers, auth success messages, feature lists or decoration.",
+      "Don't put heavy or ambient shadows on cards, stats, panels or buttons.",
+      "Don't nest a card inside a card.",
+      "Don't use emoji anywhere, or icons from any set other than Simple Line Icons.",
+      "Don't add tracked-out uppercase kickers or eyebrows above headings; the group label is bold sentence case in Oyster Deep.",
+      "Don't set text in Oyster, Sea-Glass or Sea-Glass Mist; they fail text contrast.",
+      "Don't add new motion beyond the authored set, or any animation that ignores reduced motion."
+    ]
+  }
+}

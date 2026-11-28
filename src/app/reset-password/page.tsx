@@ -72,8 +72,8 @@ export default function ResetPasswordPage() {
         {ready ? (
           <>
             <header className="space-y-1 text-center">
-              <h1 className="font-display text-2xl font-extrabold text-brand-ink">Choose a new password</h1>
-              <p className="text-sm text-slate-600">Choose a password with at least 8 characters.</p>
+              <h1 className="display text-[2.4rem]">Choose a new password</h1>
+              <p className="text-sm text-cedar/80">Choose a password with at least 8 characters.</p>
             </header>
             <form className="space-y-4" onSubmit={submit}>
               <div>
@@ -89,8 +89,8 @@ export default function ResetPasswordPage() {
                   onChange={(event) => setPassword(event.target.value)}
                 />
               </div>
-              {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-              {updated && <p role="status" className="rounded-lg bg-teal-50 p-3 text-sm text-brand">{SUCCESS_MESSAGE}</p>}
+              {error && <p role="alert" className="rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{error}</p>}
+              {updated && <p role="status" className="rounded-xl border border-moss/30 bg-moss-soft p-3 text-moss">{SUCCESS_MESSAGE}</p>}
               <button type="submit" className="btn-primary w-full" disabled={busy || updated}>
                 {busy ? "Please wait…" : "Update password"}
               </button>
@@ -99,13 +99,13 @@ export default function ResetPasswordPage() {
         ) : (
           <>
             <header className="space-y-1 text-center">
-              <h1 className="font-display text-2xl font-extrabold text-brand-ink">Reset your password</h1>
-              <p className="text-sm text-slate-600">This page works from the link in your reset email.</p>
+              <h1 className="display text-[2.4rem]">Reset your password</h1>
+              <p className="text-sm text-cedar/80">This page works from the link in your reset email.</p>
             </header>
-            {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-            <p className="text-center text-sm text-slate-600">
+            {error && <p role="alert" className="rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{error}</p>}
+            <p className="text-center text-sm text-cedar/80">
               Need a new link?{" "}
-              <Link href="/login" className="font-semibold text-brand underline">Request one</Link>
+              <Link href="/login" className="font-bold text-cedar underline">Request one</Link>
             </p>
           </>
         )}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/client";
 import { switchToFuji } from "@/lib/wallet";
-import Icon from "@/components/Icon";
+import { Icon } from "@/components/ui";
 import { WalletBadge, useWallet } from "@/components/WalletGate";
 
 /** Header actions on the public home page: connect wallet + sign in (or open the app). */
@@ -36,25 +36,21 @@ export default function LandingAuth() {
   }
 
   return (
-    <div className="flex items-center gap-1 sm:gap-2">
+    <div className="flex items-center gap-0.5 sm:gap-2">
       {wallet.ready ? (
         <span className="hidden sm:inline-flex"><WalletBadge wallet={wallet} /></span>
       ) : (
-        <button
-          onClick={connect}
-          disabled={busy}
-          className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-white px-2 py-2 text-xs font-semibold text-brand hover:bg-teal-50 sm:px-3 sm:text-sm"
-        >
-          <Icon name="wallet" className="h-4 w-4" />
+        <button onClick={connect} disabled={busy} className="btn-ghost hidden px-3 sm:inline-flex">
+          <Icon name="wallet" />
           {busy ? "Connecting" : wallet.account ? "Switch to Fuji" : "Connect wallet"}
         </button>
       )}
       {signedIn ? (
-        <Link href="/dashboard" className="btn-primary whitespace-nowrap px-3 py-2 text-xs sm:text-sm">Open dashboard</Link>
+        <Link href="/dashboard" className="btn-primary min-h-11 whitespace-nowrap px-4 sm:px-5">Open dashboard</Link>
       ) : (
         <>
-          <Link href="/login" className="rounded-lg px-2 py-2 text-xs font-semibold text-brand hover:bg-teal-50 sm:text-sm">Sign in</Link>
-          <Link href="/login?mode=signup" className="btn-primary whitespace-nowrap px-2 py-2 text-xs sm:px-3 sm:text-sm">Get started</Link>
+          <Link href="/login" className="btn-ghost whitespace-nowrap px-2 sm:px-3">Sign in</Link>
+          <Link href="/login?mode=signup" className="btn-primary min-h-11 whitespace-nowrap px-4 sm:px-5">Get started</Link>
         </>
       )}
     </div>
