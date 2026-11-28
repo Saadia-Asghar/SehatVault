@@ -4,6 +4,8 @@ SehatVault is a health-records prototype that helps people keep prescriptions, l
 
 **Live demo:** `<LIVE_URL>`
 
+**Fuji contract:** `<CONTRACT_ADDRESS_ON_FUJI>`
+
 **Try the demo:** Open the site and click **Try the demo** (also available from the login page and the demo guide). The button appears only when the server-side demo account is enabled and provisioned. The account contains fictional sample data and may be reset.
 
 **Screenshots:** `[Add sanitized screenshots here]`
