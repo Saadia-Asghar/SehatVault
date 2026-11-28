@@ -5,21 +5,18 @@ import { useEffect, useState, type ReactNode } from "react";
 import { isDemoUser, supabase } from "@/lib/client";
 import type { Session } from "@supabase/supabase-js";
 import WalletGate, { WalletBadge, useWallet } from "@/components/WalletGate";
+import { Icon, Wordmark } from "@/components/ui";
 
 const NAV = [
-  { href: "/dashboard", label: "Home", icon: "🏠" },
-  { href: "/upload", label: "Scan", icon: "📷" },
-  { href: "/timeline", label: "Timeline", icon: "🗂️" },
-  { href: "/agent", label: "Sehat AI", icon: "✨" },
-  { href: "/share", label: "Share", icon: "🔗" },
+  { href: "/dashboard", label: "Home", icon: "home" },
+  { href: "/upload", label: "Scan", icon: "camera" },
+  { href: "/timeline", label: "Timeline", icon: "layers" },
+  { href: "/agent", label: "Sehat AI", icon: "bubble" },
+  { href: "/share", label: "Share", icon: "share" },
 ];
 
 export function Logo() {
-  return (
-    <span className="font-display text-xl font-extrabold text-brand-ink">
-      Sehat<span className="text-brand">Vault</span>
-    </span>
-  );
+  return <Wordmark />;
 }
 
 export default function AppShell({ children, title }: { children: ReactNode; title?: string }) {
@@ -49,83 +46,117 @@ export default function AppShell({ children, title }: { children: ReactNode; tit
   }, [router, state]);
 
   if (state === "loading" || state === "out") {
-    return <div className="grid min-h-dvh place-items-center text-slate-500">Loading…</div>;
+    return (
+      <div className="grid min-h-dvh place-items-center text-oyster-deep" role="status">
+        <span className="flex items-center gap-2">
+          <Icon name="refresh" className="motion-safe:animate-spin" />
+          Loading…
+        </span>
+      </div>
+    );
   }
 
   const signOut = () => supabase().auth.signOut();
+  const isActive = (href: string) => path?.startsWith(href) ?? false;
 
   return (
     <div className="min-h-dvh">
       {/* Laptop / desktop: fixed sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-60 lg:flex-col lg:border-r lg:border-teal-100 lg:bg-white lg:px-4 lg:py-5">
-        <Link href="/dashboard" className="mb-8 block px-2">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-line lg:bg-paper lg:px-4 lg:py-6">
+        <Link href="/dashboard" className="mb-10 block self-start rounded-md px-2" aria-label="SehatVault home">
           <Logo />
         </Link>
-        <nav className="space-y-1">
+        <nav aria-label="App navigation" className="space-y-1">
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm ${
-                path?.startsWith(n.href) ? "bg-teal-50 font-semibold text-brand" : "text-slate-600 hover:bg-teal-50"
+              aria-current={isActive(n.href) ? "page" : undefined}
+              className={`flex min-h-11 items-center gap-3 rounded-full px-4 transition-colors ${
+                isActive(n.href) ? "bg-rifle font-bold text-merino" : "text-cedar/80 hover:bg-cedar/5 hover:text-cedar"
               }`}
             >
-              <span className="text-lg">{n.icon}</span>
+              <Icon name={n.icon} className="text-lg" />
               {n.label}
             </Link>
           ))}
         </nav>
-        <div className="mt-auto space-y-3 px-2 text-sm">
+        <div className="mt-auto space-y-4 px-2 text-sm">
           <WalletBadge wallet={wallet} />
-          <div className="flex items-center gap-4">
-            <Link href="/privacy" className="text-slate-600 hover:text-brand">Privacy</Link>
-            <button onClick={signOut} className="text-slate-600 hover:text-brand">Sign out</button>
+          <div className="flex items-center gap-4 border-t border-line pt-4">
+            <Link href="/privacy" className="flex items-center gap-1.5 text-cedar/80 hover:text-cedar">
+              <Icon name="shield" />
+              Privacy
+            </Link>
+            <button onClick={signOut} className="flex items-center gap-1.5 text-cedar/80 hover:text-cedar">
+              <Icon name="logout" />
+              Sign out
+            </button>
           </div>
         </div>
       </aside>
 
-      <div className="pb-24 lg:pb-10 lg:pl-60">
+      <div className="pb-28 lg:pb-12 lg:pl-64">
         {/* Phone / tablet header */}
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-teal-100 bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
-          <Link href="/dashboard">
-            <Logo />
-          </Link>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="hidden sm:inline-flex">
-              <WalletBadge wallet={wallet} />
-            </span>
-            <Link href="/privacy" className="text-slate-600 hover:text-brand">Privacy</Link>
-            {!demoUser && (
-              <button onClick={signOut} className="text-slate-600 hover:text-brand">Sign out</button>
-            )}
+        <header className="sticky top-0 z-10 border-b border-line bg-merino lg:hidden">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
+            <Link href="/dashboard" className="rounded-md" aria-label="SehatVault home">
+              <Logo />
+            </Link>
+            <div className="flex items-center gap-1">
+              <span className="hidden sm:inline-flex">
+                <WalletBadge wallet={wallet} />
+              </span>
+              <Link href="/privacy" className="btn-ghost px-3 text-sm">
+                <Icon name="shield" />
+                Privacy
+              </Link>
+              {!demoUser && (
+                <button onClick={signOut} className="btn-ghost px-3 text-sm">
+                  <Icon name="logout" />
+                  <span className="sr-only sm:not-sr-only">Sign out</span>
+                </button>
+              )}
+            </div>
           </div>
         </header>
         {demoUser && (
-          <aside className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 sm:text-sm lg:mx-10">
-            <p>You are viewing a demo account with sample data. Changes may be reset.</p>
-            <div className="flex shrink-0 items-center gap-3">
-              <Link href="/demo" className="font-semibold underline">Demo guide</Link>
-              <button onClick={signOut} className="font-semibold underline">Sign out</button>
+          <aside className="mx-auto mt-4 max-w-5xl px-4 sm:px-6 lg:px-10">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-kangaroo bg-sand px-4 py-2.5 text-sm">
+              <p className="flex items-center gap-2">
+                <Icon name="info" />
+                You are viewing a demo account with sample data. Changes may be reset.
+              </p>
+              <div className="flex shrink-0 items-center gap-4">
+                <Link href="/demo" className="font-bold underline">Demo guide</Link>
+                <button onClick={signOut} className="font-bold underline">Sign out</button>
+              </div>
             </div>
           </aside>
         )}
-        <main className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
-          {title && <h1 className="mb-4 font-display text-2xl font-extrabold text-brand-ink lg:text-3xl">{title}</h1>}
+        <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+          {title && <h1 className="display mb-6 text-[clamp(2.2rem,4vw,3rem)]">{title}</h1>}
           {wallet.ready ? children : <WalletGate wallet={wallet} />}
         </main>
       </div>
 
       {/* Phone / tablet bottom navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-teal-100 bg-white lg:hidden">
+      <nav aria-label="App navigation" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-merino pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div className="mx-auto grid max-w-2xl grid-cols-5">
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className={`flex flex-col items-center py-2 text-xs ${path?.startsWith(n.href) ? "text-brand font-semibold" : "text-slate-500"}`}
+              aria-current={isActive(n.href) ? "page" : undefined}
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 text-sm transition-colors ${
+                isActive(n.href) ? "font-bold text-cedar" : "text-oyster-deep hover:text-cedar"
+              }`}
             >
-              <span className="text-lg">{n.icon}</span>
-              {n.label}
+              <Icon name={n.icon} className="text-[1.3rem]" />
+              <span className="flex items-center gap-1">
+                {isActive(n.href) && <span className="size-1.5 rounded-full bg-cedar" aria-hidden="true" />}
+                {n.label}
+              </span>
             </Link>
           ))}
         </div>

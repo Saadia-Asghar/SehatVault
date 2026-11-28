@@ -42,17 +42,17 @@ export default function PendingDoctorEntries({ onAccepted }: { onAccepted?: () =
     }
   }
 
-  if (entries === null) return error ? <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null;
+  if (entries === null) return error ? <p className="mb-3 rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{error}</p> : null;
   if (entries.length === 0 && !error) return null;
 
   return (
-    <section className="card mb-4 space-y-3 border border-amber-200">
-      <h2 className="font-display text-lg font-bold">Doctor entries waiting for your approval</h2>
-      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+    <section className="mb-6 space-y-3 rounded-[var(--radius-card)] border border-kangaroo bg-sand p-5">
+      <h2 className="flex items-center gap-2 font-display text-xl font-bold"><i className="icon-user-check" aria-hidden="true" />Doctor entries waiting for your approval</h2>
+      {error && <p className="rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{error}</p>}
       {entries.map((entry) => (
-        <article key={entry.id} className="space-y-2 border-t border-slate-100 pt-3">
-          <div className="font-semibold">{docLabel(entry.doc_type)} · {formatDate(entry.doc_date)}</div>
-          <div className="text-sm text-slate-600">{[entry.doctor, entry.facility].filter(Boolean).join(" · ")}</div>
+        <article key={entry.id} className="space-y-2 border-t border-kangaroo pt-3">
+          <div className="font-bold">{docLabel(entry.doc_type)} · {formatDate(entry.doc_date)}</div>
+          <div className="text-sm text-cedar/80">{[entry.doctor, entry.facility].filter(Boolean).join(" · ")}</div>
           {entry.summary && <p className="whitespace-pre-wrap text-sm">{entry.summary}</p>}
           {entry.medications.length > 0 && (
             <ul className="list-disc pl-5 text-sm">

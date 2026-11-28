@@ -32,7 +32,10 @@ export default function AgentPage() {
   const [error, setError] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [msgs, busy]);
+  useEffect(() => {
+    // Newer browsers return a Promise from scrollIntoView; an effect must not return it.
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs, busy]);
 
   async function send(text: string) {
     if (!text.trim() || busy) return;
@@ -57,15 +60,17 @@ export default function AgentPage() {
 
   return (
     <AppShell title="Sehat AI">
-      <p className="mb-4 text-sm text-slate-600">
-        Answers come only from your uploaded records. Sehat AI does not diagnose or prescribe.
+      <p className="mb-6 flex max-w-xl gap-2 text-cedar/80">
+        <i className="icon-shield mt-1" aria-hidden="true" />
+        Answers come only from your uploaded papers, each with its source. Sehat AI does not diagnose or prescribe.
       </p>
 
       {msgs.length === 0 && (
         <div className="mb-4 space-y-2">
           {SUGGESTIONS.map((s) => (
-            <button key={s} onClick={() => send(s)} className="card w-full text-left text-sm hover:border-brand">
-              {s}
+            <button key={s} onClick={() => send(s)} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-paper px-4 py-3 text-left transition-colors hover:border-rifle">
+              <span>{s}</span>
+              <i className="icon-arrow-right shrink-0 text-oyster-deep" aria-hidden="true" />
             </button>
           ))}
         </div>
@@ -74,32 +79,62 @@ export default function AgentPage() {
       <div className="space-y-4">
         {msgs.map((m, i) =>
           m.role === "user" ? (
-            <div key={i} className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-brand px-4 py-2 text-white">{m.text}</div>
+            <div key={i} className="ml-auto max-w-[85%] rounded-[1.25rem] rounded-br-md bg-rifle px-4 py-2.5 text-merino" dir="auto">{m.text}</div>
           ) : (
             <div key={i} className="space-y-3">
               {m.steps && m.steps.length > 0 && <AgentTrace steps={m.steps} />}
-              {m.text && <div className="card whitespace-pre-wrap text-sm"><CitedText text={m.text} sources={m.sources ?? []} /></div>}
+              {m.text && <div dir="auto" className="card whitespace-pre-wrap leading-relaxed"><CitedText text={m.text} sources={m.sources ?? []} /></div>}
               {m.approval && <ApprovalCard approval={m.approval} />}
             </div>
           ),
         )}
-        {busy && <div className="card animate-pulse text-sm text-slate-600">✨ Sehat AI is working on it…</div>}
-        {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {busy && <div className="card flex items-center gap-2 text-cedar/80" role="status"><i className="icon-magnifier text-oyster-deep motion-safe:animate-pulse" aria-hidden="true" />Sehat AI is reading your papers…</div>}
+        {error && <p role="alert" className="rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{error}</p>}
         <div ref={endRef} />
       </div>
 
       <form
-        className="fixed inset-x-0 bottom-16 z-10 mx-auto flex max-w-5xl gap-2 bg-brand-bg px-4 py-2 sm:px-6 lg:bottom-0 lg:left-60 lg:px-10 lg:py-4"
+        className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-5xl gap-2 border-t border-line bg-merino px-4 py-3 sm:px-6 lg:bottom-0 lg:left-64 lg:px-10 lg:py-4"
         onSubmit={(e) => {
           e.preventDefault();
           send(input);
         }}
       >
-        <input className="input" placeholder="Ask about your records…" value={input} onChange={(e) => setInput(e.target.value)} />
-        <button className="btn-primary py-2" disabled={busy}>Send</button>
+        <input className="input rounded-full" dir="auto" aria-label="Ask Sehat AI about your papers" placeholder="Ask about your papers…" value={input} onChange={(e) => setInput(e.target.value)} />
+        <button className="btn-primary shrink-0 px-5" disabled={busy}><i className="icon-paper-plane" aria-hidden="true" />Send</button>
       </form>
       <div className="h-16" />
     </AppShell>
+  );
+}
+
+/** A consultation brief: "- " lines become a real list, other lines are section headings. */
+function BriefText({ text, sources }: { text: string; sources: CitationSource[] }) {
+  const blocks: { heading: string | null; items: string[] }[] = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    const bullet = line.match(/^[-*•]\s+(.*)$/);
+    if (bullet) {
+      if (blocks.length === 0) blocks.push({ heading: null, items: [] });
+      blocks[blocks.length - 1].items.push(bullet[1]);
+    } else {
+      blocks.push({ heading: line, items: [] });
+    }
+  }
+  return (
+    <div dir="auto" className="mt-3 space-y-3 leading-relaxed">
+      {blocks.map((b, i) => (
+        <div key={i}>
+          {b.heading && <p className="font-bold"><CitedText text={b.heading} sources={sources} /></p>}
+          {b.items.length > 0 && (
+            <ul className="mt-1 list-disc space-y-1 pl-5 marker:text-oyster">
+              {b.items.map((item, j) => <li key={j}><CitedText text={item} sources={sources} /></li>)}
+            </ul>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -147,14 +182,15 @@ function CitationChip({ source }: { source: CitationSource }) {
     <span className="mx-1 inline-flex flex-col align-middle">
       <button
         type="button"
-        className="badge max-w-full cursor-pointer whitespace-normal bg-teal-50 text-left text-brand hover:bg-teal-100 disabled:opacity-50"
+        className="chip-data max-w-full cursor-pointer whitespace-normal py-0.5 text-left text-xs transition-colors hover:bg-data-mist disabled:opacity-50"
         onClick={openFile}
         disabled={busy}
         title="Open the original record"
       >
+        <i className="icon-doc" aria-hidden="true" />
         {busy ? "Opening…" : `${formatDate(source.date)} · ${source.doctor ?? "Doctor not recorded"} · ${docLabel(source.type)}`}
       </button>
-      {error && <span className="mt-1 text-xs text-red-700">{error}</span>}
+      {error && <span className="mt-1 text-xs text-brick">{error}</span>}
     </span>
   );
 }
@@ -167,16 +203,16 @@ function AgentTrace({ steps }: { steps: Step[] }) {
     return () => clearTimeout(t);
   }, [shown, steps.length]);
   return (
-    <div className="card space-y-1 border-dashed text-sm">
-      <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Agent actions</div>
+    <div className="card-quiet space-y-2 py-4 text-sm">
+      <p className="group-label">What Sehat AI did</p>
       {steps.slice(0, shown).map((s, i) => (
         <div key={i} className="flex items-center gap-2">
-          <span className={s.ok ? "text-brand" : "text-red-600"}>{s.ok ? "✓" : "✕"}</span>
-          <span className="font-medium">{STEP_LABELS[s.name] ?? s.name}</span>
-          <span className="text-slate-500">— {s.summary}</span>
+          <i className={s.ok ? "icon-check text-moss" : "icon-close text-brick"} role="img" aria-label={s.ok ? "Done" : "Failed"} />
+          <span className="font-bold">{STEP_LABELS[s.name] ?? s.name}</span>
+          {s.summary !== (STEP_LABELS[s.name] ?? s.name) && <span className="text-oyster-deep">· {s.summary}</span>}
         </div>
       ))}
-      {shown < steps.length && <div className="animate-pulse text-slate-400">…</div>}
+      {shown < steps.length && <div className="text-oyster-deep motion-safe:animate-pulse">Working…</div>}
     </div>
   );
 }
@@ -207,17 +243,17 @@ function ApprovalCard({ approval }: { approval: Approval }) {
 
   if (result) {
     return (
-      <div className="card space-y-3 text-center">
-        <p className="font-display text-lg font-bold">Show this QR to your doctor</p>
+      <div className="card space-y-4 border-data-mist text-center">
+        <p className="display text-[1.8rem]">Show this to your doctor</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={result.qr} alt="Share QR code" className="mx-auto w-60" />
-        <p className="text-sm text-slate-600">
+        <img src={result.qr} alt="QR code for your shared papers" className="mx-auto w-60 rounded-xl border border-line bg-white p-2" />
+        <p className="text-sm text-cedar/80">
           Expires {new Date(result.expires_at).toLocaleString()}. Revoke anytime from the Share tab.
         </p>
         <div className="flex flex-wrap justify-center gap-2 text-sm">
-          <button className="btn-secondary" onClick={() => navigator.clipboard.writeText(result.url)}>Copy link</button>
+          <button className="btn-secondary" onClick={() => navigator.clipboard.writeText(result.url)}><i className="icon-link" aria-hidden="true" />Copy link</button>
           {result.explorer && (
-            <a className="btn-secondary" href={result.explorer} target="_blank" rel="noreferrer">Permission on Avalanche ↗</a>
+            <a className="btn-secondary" href={result.explorer} target="_blank" rel="noreferrer">Permission on Avalanche</a>
           )}
         </div>
       </div>
@@ -225,26 +261,29 @@ function ApprovalCard({ approval }: { approval: Approval }) {
   }
 
   return (
-    <div className="card space-y-3 ring-2 ring-brand">
-      <p className="font-display font-bold">Approve sharing</p>
+    <div className="card space-y-4 border-rifle">
+      <p className="flex items-center gap-2 font-display text-xl font-bold"><i className="icon-lock" aria-hidden="true" />Approve sharing</p>
       {approval.brief && (
-        <details open className="rounded-lg bg-teal-50 p-3 text-sm">
-          <summary className="cursor-pointer font-semibold">Consultation brief</summary>
-          <p className="mt-2 whitespace-pre-wrap"><CitedText text={approval.brief} sources={approval.records} /></p>
+        <details open className="group border-y border-line py-4">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-bold [&::-webkit-details-marker]:hidden">
+            Consultation brief
+            <i className="icon-chevron-down text-oyster-deep transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <BriefText text={approval.brief} sources={approval.records} />
         </details>
       )}
       <div className="space-y-1">
         {approval.records.map((r) => (
-          <label key={r.id} className="flex items-start gap-2 text-sm">
+          <label key={r.id} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl px-2 py-2 hover:bg-merino">
             <input
               type="checkbox"
-              className="mt-1"
+              className="mt-1 size-5 accent-rifle"
               checked={selected.includes(r.id)}
               onChange={(e) => setSelected((s) => (e.target.checked ? [...s, r.id] : s.filter((x) => x !== r.id)))}
             />
             <span>
               <b>{docLabel(r.type)}</b> · {formatDate(r.date)} {r.doctor ? `· ${r.doctor}` : ""}
-              {r.summary && <span className="block text-slate-500">{r.summary}</span>}
+              {r.summary && <span className="block text-oyster-deep">{r.summary}</span>}
             </span>
           </label>
         ))}
@@ -254,14 +293,15 @@ function ApprovalCard({ approval }: { approval: Approval }) {
           <button
             key={h}
             onClick={() => setHours(h)}
-            className={`flex-1 rounded-lg border px-2 py-1 text-sm ${hours === h ? "border-brand bg-teal-50 font-semibold text-brand" : "border-slate-200"}`}
+            aria-pressed={hours === h}
+            className={`min-h-11 flex-1 rounded-full border px-3 text-sm font-bold transition-colors ${hours === h ? "border-rifle bg-rifle text-merino" : "border-oyster-deep text-cedar hover:bg-cedar/5"}`}
           >
             {h === 1 ? "1 hour" : h === 24 ? "24 hours" : "7 days"}
           </button>
         ))}
       </div>
-      <p className="text-xs text-slate-500">Anyone with the QR link can view these records until it expires or you revoke it.</p>
-      {error && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
+      <p className="text-sm text-oyster-deep">Anyone with the QR link can view these records until it expires or you revoke it.</p>
+      {error && <p role="alert" className="rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{error}</p>}
       <button className="btn-primary w-full" disabled={busy || selected.length === 0} onClick={approve}>
         {busy ? "Registering permission on Avalanche…" : `Approve & create QR (${selected.length} records)`}
       </button>

@@ -54,17 +54,17 @@ function PendingDoctors() {
 
   return (
     <div className="space-y-3">
-      {forbidden && <div className="card text-center text-slate-600">Admin access required.</div>}
-      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {!forbidden && doctors === null && !error && <p className="text-slate-500">Loading applications…</p>}
-      {!forbidden && doctors?.length === 0 && <div className="card text-center text-slate-600">No pending applications.</div>}
+      {forbidden && <div className="card text-center text-cedar/80">Admin access required.</div>}
+      {error && <p className="rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{error}</p>}
+      {!forbidden && doctors === null && !error && <p className="text-oyster-deep">Loading applications…</p>}
+      {!forbidden && doctors?.length === 0 && <div className="card text-center text-cedar/80">No pending applications.</div>}
       {doctors?.map((doctor) => (
         <div key={doctor.user_id} className="card space-y-2">
-          <div className="font-semibold">{doctor.full_name}</div>
-          <div className="text-sm text-slate-600">
+          <div className="font-bold">{doctor.full_name}</div>
+          <div className="text-sm text-cedar/80">
             {doctor.license_number} · {doctor.specialty} · {doctor.facility}
           </div>
-          <div className="text-xs text-slate-500">Submitted {new Date(doctor.created_at).toLocaleString()}</div>
+          <div className="text-xs text-oyster-deep">Submitted {new Date(doctor.created_at).toLocaleString()}</div>
           <div className="flex gap-2">
             <button className="btn-primary" disabled={busy === doctor.user_id} onClick={() => decide(doctor.user_id, "verify")}>
               {busy === doctor.user_id ? "Working…" : "Verify"}

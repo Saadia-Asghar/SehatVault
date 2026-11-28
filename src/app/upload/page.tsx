@@ -68,24 +68,26 @@ export default function UploadPage() {
     setData((d) => (d ? { ...d, lab_results: d.lab_results.map((l, j) => (j === i ? { ...l, ...patch } : l)) } : d));
 
   return (
-    <AppShell title="Scan a document">
-      {error && <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+    <AppShell title="Scan a paper">
+      {error && <p role="alert" className="mb-4 rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{error}</p>}
 
       {phase === "pick" && (
-        <label className="card flex cursor-pointer flex-col items-center gap-3 py-10 text-center">
-          <span className="text-5xl">📷</span>
-          <span className="font-semibold">Take a photo or upload a prescription, report or PDF</span>
-          <span className="text-sm text-slate-500">Old handwritten prescriptions work too.</span>
+        <label className="group flex cursor-pointer flex-col items-center gap-4 rounded-[1.5rem] border-2 border-dashed border-oyster bg-paper px-6 py-14 text-center transition-colors hover:border-rifle focus-within:border-rifle">
+          <span className="grid size-20 place-items-center rounded-full border border-line-strong text-3xl text-cedar">
+            <i className="icon-camera" aria-hidden="true" />
+          </span>
+          <span className="font-display text-2xl font-bold">Take a photo or upload a paper</span>
+          <span className="max-w-sm text-cedar/80">A prescription, lab report or PDF. Old handwritten prescriptions work too.</span>
           <span className="btn-primary">Choose file</span>
           <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => onPick(e.target.files?.[0])} />
         </label>
       )}
 
       {phase === "reading" && (
-        <div className="card py-10 text-center">
-          <div className="mb-2 animate-pulse text-4xl">✨</div>
-          <p className="font-semibold">Reading your document…</p>
-          <p className="text-sm text-slate-500">Extracting doctor, date, medicines and tests.</p>
+        <div className="card flex flex-col items-center gap-3 py-14 text-center" role="status">
+          <i className="icon-magnifier text-4xl text-data-ink motion-safe:animate-pulse" aria-hidden="true" />
+          <p className="font-display text-2xl font-bold">Reading your paper…</p>
+          <p className="text-cedar/80">Finding the doctor, date, medicines and tests.</p>
         </div>
       )}
 
@@ -93,10 +95,11 @@ export default function UploadPage() {
         <div className="space-y-4">
           {preview && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="Uploaded document" className="max-h-72 w-full rounded-2xl bg-white object-contain" />
+            <img src={preview} alt="Uploaded document" className="max-h-80 w-full rounded-[1.5rem] border border-line bg-paper object-contain" />
           )}
-          <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
-            Please check every field. Fields highlighted in amber were hard to read — correct them before saving.
+          <div className="flex gap-2 rounded-xl border border-kangaroo bg-sand p-3 text-cedar">
+            <i className="icon-eye mt-1" aria-hidden="true" />
+            <p>Please check every field. Fields marked <b>check this</b> were hard to read. Correct them before saving.</p>
           </div>
 
           <div className="card grid gap-3 sm:grid-cols-2">
@@ -134,23 +137,24 @@ export default function UploadPage() {
 
           <div className="card space-y-2">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold">💊 Medicines</h3>
+              <h3 className="flex items-center gap-2 font-display text-lg font-bold"><i className="icon-pill" aria-hidden="true" />Medicines</h3>
               <button
-                className="text-sm text-brand"
+                className="btn-ghost min-h-10 px-3 text-sm"
                 onClick={() => set("medications", [...data.medications, { name: "", dose: null, frequency: null, duration: null, uncertain: false }])}
               >
-                + Add
+                <i className="icon-plus" aria-hidden="true" />
+                Add
               </button>
             </div>
-            {data.medications.length === 0 && <p className="text-sm text-slate-500">None found.</p>}
+            {data.medications.length === 0 && <p className="text-sm text-oyster-deep">None found.</p>}
             {data.medications.map((m, i) => (
-              <div key={i} className={`grid grid-cols-2 gap-2 rounded-lg p-2 ${m.uncertain ? "bg-amber-50 ring-1 ring-amber-300" : "bg-slate-50"}`}>
+              <div key={i} className={`grid grid-cols-2 gap-2 rounded-lg p-2 ${m.uncertain ? "bg-sand ring-1 ring-kangaroo" : "bg-merino"} rounded-xl`}>
                 <input className="input" placeholder="Name" value={m.name} onChange={(e) => setMed(i, { name: e.target.value, uncertain: false })} />
                 <input className="input" placeholder="Dose" value={m.dose ?? ""} onChange={(e) => setMed(i, { dose: e.target.value || null })} />
                 <input className="input" placeholder="How often" value={m.frequency ?? ""} onChange={(e) => setMed(i, { frequency: e.target.value || null })} />
                 <div className="flex gap-2">
                   <input className="input" placeholder="Duration" value={m.duration ?? ""} onChange={(e) => setMed(i, { duration: e.target.value || null })} />
-                  <button className="text-red-600" onClick={() => set("medications", data.medications.filter((_, j) => j !== i))}>✕</button>
+                  <button className="grid size-12 shrink-0 place-items-center rounded-full text-brick hover:bg-brick-soft" aria-label={`Remove ${m.name || "medicine"}`} onClick={() => set("medications", data.medications.filter((_, j) => j !== i))}><i className="icon-close" aria-hidden="true" /></button>
                 </div>
               </div>
             ))}
@@ -158,15 +162,16 @@ export default function UploadPage() {
 
           <div className="card space-y-2">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold">🧪 Test results</h3>
+              <h3 className="flex items-center gap-2 font-display text-lg font-bold"><i className="icon-chemistry text-data-ink" aria-hidden="true" />Test results</h3>
               <button
-                className="text-sm text-brand"
+                className="btn-ghost min-h-10 px-3 text-sm"
                 onClick={() => set("lab_results", [...data.lab_results, { test_name: "", value: null, unit: null, ref_range: null }])}
               >
-                + Add
+                <i className="icon-plus" aria-hidden="true" />
+                Add
               </button>
             </div>
-            {data.lab_results.length === 0 && <p className="text-sm text-slate-500">None found.</p>}
+            {data.lab_results.length === 0 && <p className="text-sm text-oyster-deep">None found.</p>}
             {data.lab_results.map((l, i) => (
               <div key={i} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <input className="input col-span-2" placeholder="Test" value={l.test_name} onChange={(e) => setLab(i, { test_name: e.target.value })} />
@@ -189,16 +194,16 @@ export default function UploadPage() {
       )}
 
       {phase === "done" && saved && (
-        <div className="card space-y-3 text-center">
-          <div className="text-5xl">✅</div>
+        <div className="card flex flex-col items-center gap-3 py-10 text-center" role="status">
+          <span className="grid size-16 place-items-center rounded-full bg-moss-soft text-3xl text-moss"><i className="icon-check" aria-hidden="true" /></span>
           <p className="font-display text-xl font-bold">Saved to your timeline</p>
           {saved.explorer ? (
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-cedar/80">
               Integrity anchored on Avalanche.{" "}
-              <a href={saved.explorer} target="_blank" rel="noreferrer" className="text-brand underline">View proof</a>
+              <a href={saved.explorer} target="_blank" rel="noreferrer" className="text-cedar underline">View proof</a>
             </p>
           ) : (
-            <p className="text-sm text-amber-700">Saved, but anchoring failed ({saved.anchorError}). You can retry from the Privacy page.</p>
+            <p className="text-sm text-cedar">Saved, but anchoring failed ({saved.anchorError}). You can retry from the Privacy page.</p>
           )}
           <div className="flex justify-center gap-2">
             <button className="btn-secondary" onClick={reset}>Scan another</button>
@@ -212,11 +217,12 @@ export default function UploadPage() {
 
 function Field({ label, warn, wide, children }: { label: string; warn?: boolean; wide?: boolean; children: React.ReactNode }) {
   return (
-    <div className={`${wide ? "col-span-2" : ""} ${warn ? "rounded-lg bg-amber-50 p-1 ring-1 ring-amber-300" : ""}`}>
-      <span className="label">
-        {label} {warn && <span className="text-amber-700">· check this</span>}
+    <label className={`block ${wide ? "col-span-2" : ""} ${warn ? "rounded-xl bg-sand p-2 ring-1 ring-kangaroo" : ""}`}>
+      <span className="label flex items-center gap-1.5">
+        {label}
+        {warn && <span className="flex items-center gap-1 text-brick"><i className="icon-warning" aria-hidden="true" />check this</span>}
       </span>
       {children}
-    </div>
+    </label>
   );
 }
