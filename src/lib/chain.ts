@@ -21,7 +21,9 @@ function makeClients() {
     throw new Error("Blockchain not configured (RELAYER_PRIVATE_KEY / CONTRACT_ADDRESS)");
   }
   const transport = http(process.env.FUJI_RPC_URL || "https://api.avax-test.network/ext/bc/C/rpc");
-  const account = privateKeyToAccount(process.env.RELAYER_PRIVATE_KEY as Hex);
+  const rawKey = process.env.RELAYER_PRIVATE_KEY.trim();
+  // Accept keys pasted with or without the 0x prefix.
+  const account = privateKeyToAccount((rawKey.startsWith("0x") ? rawKey : `0x${rawKey}`) as Hex);
   return {
     address: process.env.CONTRACT_ADDRESS as Hex,
     pub: createPublicClient({ chain: avalancheFuji, transport }),

@@ -42,7 +42,8 @@ function compile() {
 }
 
 async function deploy(abi: Abi, bytecode: Hex) {
-  const key = process.env.RELAYER_PRIVATE_KEY as Hex | undefined;
+  const rawKey = process.env.RELAYER_PRIVATE_KEY?.trim();
+  const key = rawKey ? ((rawKey.startsWith("0x") ? rawKey : `0x${rawKey}`) as Hex) : undefined;
   if (!key) throw new Error("Set RELAYER_PRIVATE_KEY in .env.local (a testnet-only wallet)");
   const transport = http(process.env.FUJI_RPC_URL || "https://api.avax-test.network/ext/bc/C/rpc");
   const account = privateKeyToAccount(key);
