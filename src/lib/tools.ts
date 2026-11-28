@@ -2,22 +2,7 @@ import { Type, type FunctionDeclaration } from "@google/genai";
 import { ai, MODEL } from "./gemini";
 import { HttpError, type Ctx } from "./server";
 import { compact, loadRecords, verifyRecordFile } from "./records";
-
-const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
-const CITATION = new RegExp(`\\[rec:(${UUID})\\]`, "gi");
-
-function citationIds(text: string): string[] {
-  return [...text.matchAll(new RegExp(CITATION.source, "gi"))].map((match) => match[1].toLowerCase());
-}
-
-function isCitedBrief(text: string, allowedIds: Set<string>): boolean {
-  const sentences = text.trim().split(/[!?؟۔]+\s*|(?<!Dr)\.\s+|\n+/iu).filter((part) => part.trim());
-  const ids = citationIds(text);
-  return sentences.length > 0 &&
-    sentences.every((sentence) => citationIds(sentence).length > 0) &&
-    ids.length > 0 &&
-    ids.every((id) => allowedIds.has(id));
-}
+import { isFullyCited } from "./citations";
 
 export const TOOLS: FunctionDeclaration[] = [
   {
@@ -143,8 +128,8 @@ Never diagnose, never recommend treatment or dose changes. Plain text with "-" b
         config: { temperature: 0.2, systemInstruction },
       });
       let brief = (await generate(false)).text?.trim() ?? "";
-      if (!isCitedBrief(brief, allowedIds)) brief = (await generate(true)).text?.trim() ?? "";
-      if (!isCitedBrief(brief, allowedIds)) throw new HttpError(502, "Could not prepare a cited consultation brief");
+      if (!isFullyCited(brief, allowedIds)) brief = (await generate(true)).text?.trim() ?? "";
+      if (!isFullyCited(brief, allowedIds)) throw new HttpError(502, "Could not prepare a cited consultation brief");
       return {
         brief,
         sources: sources.map((s) => ({ id: s.id, date: s.date, type: s.type, doctor: s.doctor })),
