@@ -4,6 +4,7 @@ import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
 import { docLabel, formatDate } from "@/lib/types";
 import type { AgentResult, Approval, ChatTurn, CitationSource, Step } from "@/lib/agent";
+import { useWallet } from "@/components/WalletGate";
 
 const STEP_LABELS: Record<string, string> = {
   search_records: "Searching your medical history",
@@ -218,6 +219,7 @@ function AgentTrace({ steps }: { steps: Step[] }) {
 }
 
 function ApprovalCard({ approval }: { approval: Approval }) {
+  const wallet = useWallet();
   const [selected, setSelected] = useState<string[]>(approval.record_ids);
   const [hours, setHours] = useState(approval.duration_hours);
   const [busy, setBusy] = useState(false);
@@ -302,8 +304,8 @@ function ApprovalCard({ approval }: { approval: Approval }) {
       </div>
       <p className="text-sm text-oyster-deep">Anyone with the QR link can view these records until it expires or you revoke it.</p>
       {error && <p role="alert" className="rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{error}</p>}
-      <button className="btn-primary w-full" disabled={busy || selected.length === 0} onClick={approve}>
-        {busy ? "Registering permission on Avalanche…" : `Approve & create QR (${selected.length} records)`}
+      <button className="btn-primary w-full" disabled={busy || selected.length === 0 || !wallet.ready} onClick={approve}>
+        {!wallet.ready ? "Connect MetaMask on Fuji to create a QR" : busy ? "Registering permission on Avalanche…" : `Approve & create QR on Avalanche (${selected.length} records)`}
       </button>
     </div>
   );

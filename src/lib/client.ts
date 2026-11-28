@@ -17,6 +17,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const { data } = await supabase().auth.getSession();
   const headers = new Headers(init.headers);
   if (data.session) headers.set("authorization", `Bearer ${data.session.access_token}`);
+  const wallet = await fujiWallet();
+  if (wallet) headers.set("x-wallet-address", wallet);
   const res = await fetch(path, { ...init, headers });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((body as { error?: string }).error || `Request failed (${res.status})`);
@@ -77,5 +79,18 @@ export async function startDemo(): Promise<void> {
     if (error) throw new Error(unavailable);
   } catch {
     throw new Error(unavailable);
+  }
+}
+
+/** Connected MetaMask account if it is on Avalanche Fuji, otherwise null. Never prompts. */
+async function fujiWallet(): Promise<string | null> {
+  const eth = typeof window === "undefined" ? null : (window as unknown as { ethereum?: { request(a: { method: string }): Promise<unknown> } }).ethereum;
+  if (!eth) return null;
+  try {
+    const [accounts, chainId] = await Promise.all([eth.request({ method: "eth_accounts" }), eth.request({ method: "eth_chainId" })]);
+    const account = (accounts as string[])[0];
+    return account && String(chainId).toLowerCase() === "0xa869" ? account : null;
+  } catch {
+    return null;
   }
 }

@@ -106,3 +106,12 @@ export function handle<C = { params: Promise<Record<string, string>> }>(
     }
   };
 }
+
+/** MetaMask address the client says is connected on Avalanche Fuji (sent as x-wallet-address). */
+export function connectedWallet(req: Request): string | null {
+  const w = req.headers.get("x-wallet-address")?.trim() ?? "";
+  return /^0x[0-9a-fA-F]{40}$/.test(w) ? w : null;
+}
+
+export const WALLET_REQUIRED =
+  "Connect MetaMask on Avalanche Fuji first. QR sharing only works through the SehatVault contract on-chain.";

@@ -13,7 +13,7 @@ import { chain } from "@/lib/chain";
 import { GET as listRecords, POST as saveRecord } from "@/app/api/records/route";
 import { POST as retryAnchor, GET as openFile, DELETE as deleteRecord } from "@/app/api/records/[id]/route";
 
-const AUTH = { authorization: "Bearer test-token" };
+const AUTH = { authorization: "Bearer test-token", "x-wallet-address": "0x1111111111111111111111111111111111111111" };
 const REC_ID = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const DATA = {
   doc_type: "prescription",
@@ -60,6 +60,20 @@ describe("POST /api/records", () => {
     const meds = fake.ofTable("medications")[0].arg("insert") as unknown[];
     expect(meds).toHaveLength(1);
     expect(fake.storageCalls[0].args[0]).toMatch(/^11111111-1111-4111-8111-111111111111\/[0-9a-f-]+\.png$/);
+  });
+
+  it("saves without anchoring in off-chain preview mode (no wallet)", async () => {
+    setup();
+    const fd = new FormData();
+    fd.append("file", png());
+    fd.append("data", JSON.stringify(DATA));
+    const res = await saveRecord(
+      new Request("http://app.test/api/records", { method: "POST", headers: { authorization: "Bearer test-token" }, body: fd }),
+      { params: Promise.resolve({}) },
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(expect.objectContaining({ tx_hash: null, anchorError: expect.stringMatching(/off-chain preview/) }));
+    expect(chain.registerRecord).not.toHaveBeenCalled();
   });
 
   it("rejects unsupported file types before uploading", async () => {

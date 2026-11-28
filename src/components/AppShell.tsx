@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { isDemoUser, supabase } from "@/lib/client";
 import type { Session } from "@supabase/supabase-js";
-import WalletGate, { WalletBadge, useWallet } from "@/components/WalletGate";
+import { WalletBadge, WalletBanner, useWallet } from "@/components/WalletGate";
 import { Icon, Wordmark } from "@/components/ui";
 
 const NAV = [
@@ -144,7 +144,8 @@ export default function AppShell({ children, title }: { children: ReactNode; tit
         )}
         <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
           {title && <h1 className="display mb-6 text-[clamp(2.2rem,4vw,3rem)]">{title}</h1>}
-          {wallet.ready ? children : <WalletGate wallet={wallet} />}
+          {!wallet.ready && <WalletBanner wallet={wallet} />}
+          {children}
         </main>
       </div>
 

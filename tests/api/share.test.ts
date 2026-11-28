@@ -16,7 +16,7 @@ import { POST as revokeShare } from "@/app/api/share/[id]/revoke/route";
 const REC_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const REC_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const SHARE_ID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
-const AUTH = { authorization: "Bearer test-token", "content-type": "application/json" };
+const AUTH = { authorization: "Bearer test-token", "content-type": "application/json", "x-wallet-address": "0x1111111111111111111111111111111111111111" };
 
 const post = (body: unknown) => createShare(new Request("http://app.test/api/share", { method: "POST", headers: AUTH, body: JSON.stringify(body) }), { params: Promise.resolve({}) });
 const revoke = (id = SHARE_ID) => revokeShare(new Request(`http://app.test/api/share/${id}/revoke`, { method: "POST", headers: AUTH }), { params: Promise.resolve({ id }) });
@@ -79,6 +79,19 @@ describe("POST /api/share", () => {
     setup({ medical_records: () => ({ data: [{ id: REC_A }] }) });
     const res = await post({ record_ids: [REC_A, REC_B], duration_hours: 24 });
     expect(res.status).toBe(403);
+    expect(chain.createShare).not.toHaveBeenCalled();
+  });
+
+  it("refuses to create a QR share without a connected Fuji wallet", async () => {
+    setup();
+    const { "x-wallet-address": _w, ...noWallet } = AUTH;
+    void _w;
+    const res = await createShare(
+      new Request("http://app.test/api/share", { method: "POST", headers: noWallet, body: JSON.stringify({ record_ids: [REC_A], duration_hours: 24 }) }),
+      { params: Promise.resolve({}) },
+    );
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toMatch(/MetaMask/);
     expect(chain.createShare).not.toHaveBeenCalled();
   });
 

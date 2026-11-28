@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { handle, requireUser, HttpError, errorMessage, isDemoUser } from "@/lib/server";
+import { handle, requireUser, HttpError, errorMessage, isDemoUser, connectedWallet } from "@/lib/server";
 import { chain, explorerTx, explorerAddress } from "@/lib/chain";
 import { commitment, randomHex32, sha256Hex } from "@/lib/hash";
 import { loadRecords } from "@/lib/records";
@@ -89,6 +89,9 @@ export const POST = handle(async (req) => {
   // Never lose the record if anchoring fails; the Privacy page offers a retry.
   let tx: string | null = null;
   let anchorError: string | null = null;
+  if (!connectedWallet(req)) {
+    return Response.json({ id, tx_hash: null, explorer: null, anchorError: "Saved in off-chain preview mode. Connect MetaMask on Avalanche Fuji to anchor it on-chain." });
+  }
   try {
     tx = await chain.registerRecord(ctx.patientId, c);
     const { error: txErr } = await ctx.db

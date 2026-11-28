@@ -157,3 +157,74 @@ export function Technology() {
     </section>
   );
 }
+
+const compare: { q: string; drive: string; db: string; chain: string }[] = [
+  { q: "Who controls the record of changes?", drive: "Google", db: "The app owner", chain: "Nobody alone: the public Avalanche ledger" },
+  { q: "Can a file be silently edited?", drive: "Yes, by the owner", db: "Yes, by an admin", chain: "No. Its fingerprint is on-chain, so any change is detected" },
+  { q: "Can access be granted for 24 hours and enforced?", drive: "Only by trusting the link", db: "Only by trusting the server", chain: "Yes. Expiry lives in the SehatVault contract" },
+  { q: "Proof that a doctor opened it?", drive: "Hidden in private logs", db: "Logs an admin can delete", chain: "A ShareAccessed event anyone can verify" },
+  { q: "Does revoking really stop access?", drive: "Depends on settings", db: "Depends on the server", chain: "Yes. The contract marks it revoked and the QR stops working" },
+];
+
+const flow = [
+  { n: "01", title: "Connect MetaMask on Fuji", text: "Your wallet unlocks on-chain features. Without it the app is only an off-chain preview." },
+  { n: "02", title: "Fingerprint every document", text: "registerRecord stores a salted hash of each file on Avalanche. No medical data, only proof." },
+  { n: "03", title: "QR = a contract permission", text: "createShare writes a time-limited permission. No contract transaction, no QR." },
+  { n: "04", title: "Doctor scans, contract decides", text: "isShareActive is checked on-chain before any record is shown, and logAccess records the visit." },
+  { n: "05", title: "Revoke in one tap", text: "revokeShare closes the permission on-chain. The link dies everywhere instantly." },
+];
+
+/** For judges: why the Avalanche contract is the core of SehatVault, not a database or Google Drive. */
+export function WhyAvalanche() {
+  return (
+    <section id="avalanche" aria-labelledby="avalanche-title" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-16 sm:px-8 sm:py-24">
+      <SectionTitle
+        id="avalanche-title"
+        kicker="Powered by Avalanche Fuji"
+        title="The contract is the vault, not a folder"
+        text="Google Drive and normal databases ask you to trust whoever runs them. SehatVault puts the proof and the permissions in a smart contract on Avalanche C-Chain, so the rules are enforced by code anyone can check."
+      />
+
+      <ol className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
+        {flow.map((s) => (
+          <li key={s.n} className="border-t border-cedar/80 pt-4">
+            <p className="font-display text-sm font-bold text-oyster-deep">{s.n}</p>
+            <h3 className="mt-2 font-display text-lg font-bold">{s.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-oyster-deep">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-12 overflow-x-auto rounded-[1.5rem] border border-line">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead className="bg-paper">
+            <tr>
+              <th className="p-4 font-bold">Question</th>
+              <th className="p-4 font-bold text-oyster-deep">Google Drive</th>
+              <th className="p-4 font-bold text-oyster-deep">Normal database app</th>
+              <th className="p-4 font-bold">SehatVault on Avalanche</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {compare.map((row) => (
+              <tr key={row.q}>
+                <td className="p-4 font-semibold">{row.q}</td>
+                <td className="p-4 text-oyster-deep">{row.drive}</td>
+                <td className="p-4 text-oyster-deep">{row.db}</td>
+                <td className="bg-merino p-4 font-semibold">{row.chain}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p className="mt-6 text-sm text-oyster-deep">
+        Live on Avalanche Fuji C-Chain (chain ID 43113). Contract:{" "}
+        <a className="underline" href="https://testnet.snowtrace.io/address/0xb199d62194fdd16e9e5f6299adb10f2630cc2e53" target="_blank" rel="noreferrer">
+          0xb199...2e53
+        </a>
+        . Gas is sponsored, so users never need to buy crypto.
+      </p>
+    </section>
+  );
+}

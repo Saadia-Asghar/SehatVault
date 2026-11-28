@@ -1,7 +1,7 @@
 import QRCode from "qrcode";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { handle, requireUser, HttpError, errorMessage, isDemoUser } from "@/lib/server";
+import { handle, requireUser, HttpError, errorMessage, isDemoUser, connectedWallet, WALLET_REQUIRED } from "@/lib/server";
 import { chain, explorerTx } from "@/lib/chain";
 import { randomHex32, randomToken, scopeHash, sha256Hex } from "@/lib/hash";
 import { chainWriteLimiter, demoShareLimiter, requireRate } from "@/lib/ratelimit";
@@ -23,6 +23,7 @@ async function deleteShare(db: SupabaseClient, id: string) {
 
 export const POST = handle(async (req) => {
   const ctx = await requireUser(req);
+  if (!connectedWallet(req)) throw new HttpError(403, WALLET_REQUIRED);
   const parsed = Body.safeParse(await req.json());
   if (!parsed.success) throw new HttpError(400, "Invalid share request");
   const { brief, duration_hours } = parsed.data;

@@ -114,3 +114,39 @@ export default function WalletGate({ wallet }: { wallet: WalletState }) {
     </div>
   );
 }
+
+/** Compact notice: without MetaMask on Fuji the app runs as an off-chain preview (no anchoring, no QR shares). */
+export function WalletBanner({ wallet }: { wallet: WalletState }) {
+  const [busy, setBusy] = useState(false);
+  if (wallet.eth === undefined) return null;
+  const wrongNetwork = !!wallet.account && wallet.chainId !== FUJI.chainId;
+
+  async function connect() {
+    if (!wallet.eth) return;
+    setBusy(true);
+    try {
+      await wallet.eth.request({ method: "eth_requestAccounts" });
+      await switchToFuji(wallet.eth);
+    } catch {
+      /* cancelled */
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <p className="max-w-2xl">
+        <b>Off-chain preview mode.</b> You can browse and add records, but nothing is secured on Avalanche and QR sharing is
+        locked. Connect MetaMask on the Fuji network to anchor records and create shares through the SehatVault contract.
+      </p>
+      {!wallet.eth ? (
+        <a href={metamaskDeepLink()} className="btn-primary whitespace-nowrap px-3 py-2 text-sm">Open in MetaMask</a>
+      ) : (
+        <button onClick={connect} disabled={busy} className="btn-primary whitespace-nowrap px-3 py-2 text-sm">
+          {busy ? "Check MetaMask" : wrongNetwork ? "Switch to Fuji" : "Connect wallet"}
+        </button>
+      )}
+    </div>
+  );
+}

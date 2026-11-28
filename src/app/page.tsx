@@ -3,7 +3,7 @@ import LandingAuth from "@/components/LandingAuth";
 import DemoButton from "@/components/DemoButton";
 import { Icon, Wordmark } from "@/components/ui";
 import { RotatingBadge, SampleRecord, StepFragment } from "@/components/landing";
-import { Audience, Impact, Problem, Solution, Technology } from "@/components/landingStory";
+import { Audience, Impact, Problem, Solution, Technology, WhyAvalanche } from "@/components/landingStory";
 
 const steps = [
   { href: "/upload", title: "Take a photo", text: "Even messy handwriting." },
@@ -39,6 +39,7 @@ function SiteHeader() {
           <Link href="#problem" className="hover:underline">Why SehatVault</Link>
           <Link href="#who" className="hover:underline">Who it is for</Link>
           <Link href="#how" className="hover:underline">How it works</Link>
+          <Link href="#avalanche" className="hover:underline">Avalanche</Link>
                     <Link href="#faq" className="hover:underline">Questions</Link>
         </nav>
         <div className="flex items-center gap-0.5 sm:gap-2">
@@ -190,6 +191,7 @@ export default function Home() {
           <Audience />
           <HowItWorks />
           <Impact />
+          <WhyAvalanche />
           <Technology />
           <Control />
           <Faq />
