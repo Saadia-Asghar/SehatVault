@@ -78,3 +78,39 @@ export const chain = {
 export const explorerTx = (h?: string | null) => (h ? `https://testnet.snowtrace.io/tx/${h}` : null);
 export const explorerAddress = () =>
   process.env.CONTRACT_ADDRESS ? `https://testnet.snowtrace.io/address/${process.env.CONTRACT_ADDRESS}` : null;
+
+export type ChainStatus = {
+  configured: boolean;
+  contract: string | null;
+  contractUrl: string | null;
+  relayer: string | null;
+  relayerBalance: string | null;
+  funded: boolean;
+  deployed: boolean;
+};
+
+/** Read-only health check for the home page. Never throws and never exposes the key. */
+export async function chainStatus(): Promise<ChainStatus> {
+  const contract = process.env.CONTRACT_ADDRESS?.trim() || null;
+  const status: ChainStatus = {
+    configured: false, contract, contractUrl: explorerAddress(), relayer: null, relayerBalance: null, funded: false, deployed: false,
+  };
+  const rawKey = process.env.RELAYER_PRIVATE_KEY?.trim();
+  if (!rawKey) return status;
+  try {
+    const account = privateKeyToAccount((rawKey.startsWith("0x") ? rawKey : `0x${rawKey}`) as Hex);
+    const pub = createPublicClient({ chain: avalancheFuji, transport: http(process.env.FUJI_RPC_URL || "https://api.avax-test.network/ext/bc/C/rpc") });
+    status.relayer = account.address;
+    const wei = await pub.getBalance({ address: account.address });
+    status.relayerBalance = (Number(wei) / 1e18).toFixed(4);
+    status.funded = wei >= BigInt("10000000000000000"); // 0.01 AVAX
+    if (contract) {
+      const code = await pub.getCode({ address: contract as Hex });
+      status.deployed = !!code && code !== "0x";
+    }
+    status.configured = status.deployed && status.funded;
+  } catch {
+    /* leave defaults */
+  }
+  return status;
+}
