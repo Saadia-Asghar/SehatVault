@@ -1,41 +1,58 @@
 "use client";
 import { docLabel, formatDate, type RecordRow } from "@/lib/types";
 import DoctorEntryBadge from "@/components/DoctorEntryBadge";
+import { Icon } from "@/components/ui";
+
+const DOC_ICONS: Record<string, string> = {
+  prescription: "note",
+  lab_report: "chemistry",
+  discharge: "doc",
+  consultation: "speech",
+  other: "doc",
+};
 
 export default function RecordCard({ r, action }: { r: RecordRow; action?: React.ReactNode }) {
   return (
-    <div className="card">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-brand">{docLabel(r.doc_type)}</div>
-          <div className="font-semibold text-brand-ink">{formatDate(r.doc_date)}</div>
-          <div className="text-sm text-slate-600">{[r.doctor, r.facility].filter(Boolean).join(" · ") || "Doctor not recorded"}</div>
-          <div className="mt-1">
-            {r.doctor_verified ? (
-              <DoctorEntryBadge explorer={r.explorer} />
-            ) : (
-              <span className="badge bg-slate-100 text-slate-600">Uploaded by you</span>
-            )}
-          </div>
+    <article className="card flex flex-col gap-3">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 text-sm font-bold text-oyster-deep">
+            <Icon name={DOC_ICONS[r.doc_type ?? "other"] ?? "doc"} />
+            {docLabel(r.doc_type)}
+          </p>
+          <h3 className="mt-1 font-display text-xl font-bold leading-tight">{formatDate(r.doc_date)}</h3>
+          <p className="mt-0.5 text-cedar/80">{[r.doctor, r.facility].filter(Boolean).join(" · ") || "Doctor not recorded"}</p>
         </div>
         {r.tx_hash ? (
-          <span className="badge bg-teal-50 text-brand" title="Integrity anchored on Avalanche">✓ Verified</span>
+          <span className="badge shrink-0" title="Integrity anchored on Avalanche">
+            <Icon name="shield-check" />
+            Verified
+          </span>
         ) : (
-          <span className="badge bg-amber-50 text-amber-700">Not anchored</span>
+          <span className="badge shrink-0 border-kangaroo bg-sand text-cedar">Not anchored</span>
         )}
-      </div>
-      {r.summary && <p className="mt-2 text-sm text-slate-700">{r.summary}</p>}
+      </header>
+      {r.summary && <p className="text-cedar/85">{r.summary}</p>}
       {(r.medications.length > 0 || r.lab_results.length > 0) && (
-        <div className="mt-2 flex flex-wrap gap-1">
+        <ul className="flex flex-wrap gap-1.5" aria-label="Medicines and results">
           {r.medications.map((m, i) => (
-            <span key={`m${i}`} className="badge bg-sky-50 text-sky-800">{[m.name, m.dose].filter(Boolean).join(" ")}</span>
+            <li key={`m${i}`} className="chip">
+              <Icon name="pill" className="text-oyster-deep" />
+              {[m.name, m.dose].filter(Boolean).join(" ")}
+            </li>
           ))}
           {r.lab_results.map((l, i) => (
-            <span key={`l${i}`} className="badge bg-violet-50 text-violet-800">{l.test_name} {l.value ?? ""} {l.unit ?? ""}</span>
+            <li key={`l${i}`} className="chip-data num">
+              <Icon name="chemistry" />
+              {l.test_name} {l.value ?? ""} {l.unit ?? ""}
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-      {action && <div className="mt-3">{action}</div>}
-    </div>
+      <footer className="flex flex-wrap items-center gap-2">
+        {r.doctor_verified ? <DoctorEntryBadge explorer={r.explorer} /> : <span className="text-sm text-oyster-deep">Uploaded by you</span>}
+      </footer>
+      {action && <div>{action}</div>}
+    </article>
   );
 }

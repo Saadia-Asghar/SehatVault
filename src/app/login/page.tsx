@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Logo } from "@/components/AppShell";
+import { Icon, Wordmark } from "@/components/ui";
 import {
   friendlyAuthError,
   sendPasswordReset,
@@ -16,9 +16,11 @@ import {
 
 type Mode = "signin" | "signup" | "forgot";
 
+const NOTICE_SHORT = "Prototype on Avalanche Fuji testnet. Please use sample data only. Not medical advice.";
+
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="grid min-h-dvh place-items-center text-slate-500">Loading…</div>}>
+    <Suspense fallback={<div className="grid min-h-dvh place-items-center text-oyster-deep">Loading…</div>}>
       <LoginForm />
     </Suspense>
   );
@@ -170,155 +172,169 @@ function LoginForm() {
       : "Get a secure link to choose a new password.";
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 px-4 py-8">
-      <Link href="/" className="mx-auto" aria-label="SehatVault home">
-        <Logo />
-      </Link>
+    <div className="min-h-dvh lg:grid lg:grid-cols-2">
+      <aside className="hidden border-r border-line bg-paper lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
+        <Link href="/" aria-label="SehatVault home" className="self-start rounded-md">
+          <Wordmark />
+        </Link>
+        <div className="flex flex-col items-start gap-8">
+          <p className="display text-[clamp(2.4rem,4vw,3.6rem)]">Your papers,<br />your say.</p>
+        </div>
+        <p className="text-sm text-oyster-deep">{NOTICE_SHORT}</p>
+      </aside>
 
-      <section className="card space-y-5">
-        <header className="space-y-1 text-center">
-          <h1 className="font-display text-2xl font-extrabold text-brand-ink">{heading}</h1>
-          <p className="text-sm text-slate-600">{subtitle}</p>
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10 lg:max-w-lg lg:px-12">
+        <Link href="/" className="self-start rounded-md lg:hidden" aria-label="SehatVault home">
+          <Wordmark />
+        </Link>
+
+        <header>
+          <h1 className="display text-[2.6rem]">{heading}</h1>
+          <p className="mt-2 text-cedar/80">{subtitle}</p>
         </header>
 
-        {mode !== "forgot" && (
-          <>
-            {demoEnabled && (
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={tryDemo}
-                  disabled={busy}
-                  className="btn-primary w-full text-center"
-                >
-                  {demoBusy ? "Opening demo…" : "Try the demo (no sign-up)"}
-                </button>
-                <p className="text-center text-xs text-slate-500">Explore with a sample patient. No email needed.</p>
+        <section className="space-y-5">
+          {mode !== "forgot" && (
+            <>
+              {demoEnabled && (
+                <div className="space-y-2">
+                  <button type="button" onClick={tryDemo} disabled={busy} className="btn-primary w-full">
+                    <Icon name="eye" />
+                    {demoBusy ? "Opening demo…" : "Try the demo (no sign-up)"}
+                  </button>
+                  <p className="text-center text-sm text-oyster-deep">Explore with a sample patient. No email needed.</p>
+                </div>
+              )}
+              <button type="button" onClick={continueWithGoogle} disabled={busy} className="btn-secondary w-full">
+                <GoogleMark />
+                Continue with Google
+              </button>
+              <div className="flex items-center gap-3 text-sm text-oyster-deep">
+                <span className="h-px flex-1 bg-line" />
+                <span>or use your email</span>
+                <span className="h-px flex-1 bg-line" />
+              </div>
+            </>
+          )}
+
+          <form className="space-y-4" onSubmit={submit} noValidate>
+            {mode === "signup" && (
+              <div>
+                <label className="label" htmlFor="full-name">Name</label>
+                <input
+                  id="full-name"
+                  className="input"
+                  type="text"
+                  autoComplete="name"
+                  value={fullName}
+                  onChange={(event) => setFullName(event.target.value)}
+                  required
+                />
               </div>
             )}
-            <button
-              type="button"
-              onClick={continueWithGoogle}
-              disabled={busy}
-              className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-            >
-              <GoogleMark />
-              Continue with Google
-            </button>
-            <div className="flex items-center gap-3 text-xs text-slate-500">
-              <span className="h-px flex-1 bg-slate-200" />
-              <span>or use your email</span>
-              <span className="h-px flex-1 bg-slate-200" />
-            </div>
-          </>
-        )}
 
-        <form className="space-y-4" onSubmit={submit} noValidate>
-          {mode === "signup" && (
             <div>
-              <label className="label" htmlFor="full-name">Name</label>
+              <label className="label" htmlFor="email">Email</label>
               <input
-                id="full-name"
+                id="email"
                 className="input"
-                type="text"
-                autoComplete="name"
-                value={fullName}
-                onChange={(event) => setFullName(event.target.value)}
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
                 required
               />
             </div>
-          )}
 
-          <div>
-            <label className="label" htmlFor="email">Email</label>
-            <input
-              id="email"
-              className="input"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-          </div>
-
-          {mode !== "forgot" && (
-            <div>
-              <label className="label" htmlFor="password">Password</label>
-              <div className="relative">
-                <input
-                  id="password"
-                  className="input pr-20"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  required
-                />
-                <button
-                  type="button"
-                  className="absolute inset-y-0 right-3 text-sm font-medium text-brand underline"
-                  onClick={() => setShowPassword((shown) => !shown)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                >
-                  {showPassword ? "Hide" : "Show"}
-                </button>
+            {mode !== "forgot" && (
+              <div>
+                <div className="flex items-baseline justify-between">
+                  <label className="label" htmlFor="password">Password</label>
+                  {mode === "signin" && (
+                    <button type="button" className="text-sm font-bold text-cedar underline" onClick={() => changeMode("forgot")}>
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <input
+                    id="password"
+                    className="input pr-20"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="absolute inset-y-1 right-1 rounded-lg px-3 text-sm font-bold text-cedar underline"
+                    onClick={() => setShowPassword((shown) => !shown)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
+                {mode === "signup" && <p className="mt-1.5 text-sm text-oyster-deep">At least 8 characters.</p>}
               </div>
-              {mode === "signin" && (
-                <button
-                  type="button"
-                  className="mt-2 text-sm text-brand underline"
-                  onClick={() => changeMode("forgot")}
-                >
-                  Forgot password?
-                </button>
-              )}
-            </div>
-          )}
+            )}
 
-          {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-          {notice && <p role="status" className="rounded-lg bg-teal-50 p-3 text-sm text-brand">{notice}</p>}
+            {error && (
+              <p role="alert" className="flex gap-2 rounded-xl border border-brick/30 bg-brick-soft p-3 text-sm text-brick">
+                <Icon name="warning" className="mt-0.5" />
+                {error}
+              </p>
+            )}
+            {notice && (
+              <p role="status" className="flex gap-2 rounded-xl border border-moss/30 bg-moss-soft p-3 text-sm text-moss">
+                <Icon name="envelope" className="mt-0.5" />
+                {notice}
+              </p>
+            )}
 
-          <button type="submit" className="btn-primary w-full" disabled={busy}>
-            {busy
-              ? "Please wait…"
-              : mode === "signin"
-                ? "Sign in"
-                : mode === "signup"
-                  ? "Create account"
-                  : "Send reset link"}
-          </button>
-        </form>
-
-        <p className="text-center text-sm text-slate-600">
-          {mode === "signin" ? (
-            <>New here?{" "}
-              <button type="button" className="font-semibold text-brand underline" onClick={() => changeMode("signup")}>
-                Create an account
-              </button>
-            </>
-          ) : mode === "signup" ? (
-            <>Already have an account?{" "}
-              <button type="button" className="font-semibold text-brand underline" onClick={() => changeMode("signin")}>
-                Sign in
-              </button>
-            </>
-          ) : (
-            <button type="button" className="font-semibold text-brand underline" onClick={() => changeMode("signin")}>
-              Back to sign in
+            <button type="submit" className="btn-primary w-full" disabled={busy}>
+              {busy
+                ? "Please wait…"
+                : mode === "signin"
+                  ? "Sign in"
+                  : mode === "signup"
+                    ? "Create account"
+                    : "Send reset link"}
             </button>
-          )}
-        </p>
-      </section>
+          </form>
 
-      <p className="text-center text-xs leading-relaxed text-slate-500">
-        Prototype on Avalanche Fuji testnet. Please use sample data only. Not medical advice.{" "}
-        <Link href="/demo" className="text-brand underline">Demo guide</Link>
-        {" · "}
-        <Link href="/privacy" className="text-brand underline">Privacy</Link>
-      </p>
-    </main>
+          <p className="text-center text-cedar/80">
+            {mode === "signin" ? (
+              <>New here?{" "}
+                <button type="button" className="font-bold text-cedar underline" onClick={() => changeMode("signup")}>
+                  Create an account
+                </button>
+              </>
+            ) : mode === "signup" ? (
+              <>Already have an account?{" "}
+                <button type="button" className="font-bold text-cedar underline" onClick={() => changeMode("signin")}>
+                  Sign in
+                </button>
+              </>
+            ) : (
+              <button type="button" className="font-bold text-cedar underline" onClick={() => changeMode("signin")}>
+                Back to sign in
+              </button>
+            )}
+          </p>
+        </section>
+
+        <p className="text-sm leading-relaxed text-oyster-deep lg:hidden">
+          {NOTICE_SHORT}{" "}
+        </p>
+        <p className="text-sm text-oyster-deep">
+          <Link href="/demo" className="underline">Demo guide</Link>
+          {" · "}
+          <Link href="/privacy" className="underline">Privacy</Link>
+        </p>
+      </main>
+    </div>
   );
 }
 

@@ -23,10 +23,13 @@ type AccessLog = {
 };
 
 const STATE_STYLE = {
-  active: "bg-teal-50 text-brand",
-  expired: "bg-slate-100 text-slate-600",
-  revoked: "bg-red-50 text-red-700",
+  active: { cls: "chip-data", icon: "clock", label: "Active" },
+  expired: { cls: "chip text-oyster-deep", icon: "hourglass", label: "Expired" },
+  revoked: { cls: "chip border-brick/40 bg-brick-soft text-brick", icon: "ban", label: "Revoked" },
 };
+
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
 
 export default function SharePage() {
   const [shares, setShares] = useState<Share[] | null>(null);
@@ -77,45 +80,56 @@ export default function SharePage() {
 
   return (
     <AppShell title="Shared access">
-      <p className="mb-4 text-sm text-slate-600">
+      <p className="mb-6 max-w-xl text-cedar/80">
         Every share is a time-limited permission registered on Avalanche. New shares are created by{" "}
-        <Link href="/agent" className="text-brand underline">Sehat AI</Link>.
+        <Link href="/agent" className="font-bold underline">Sehat AI</Link>.
       </p>
-      {error && <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {shares === null && !error && <p className="text-slate-500">Loading…</p>}
-      {shares?.length === 0 && <div className="card text-center text-slate-600">No shares yet.</div>}
+      {error && <p role="alert" className="mb-4 rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{error}</p>}
+      {shares === null && !error && <p className="text-oyster-deep" role="status">Loading your shares…</p>}
+      {shares?.length === 0 && (
+        <div className="card flex flex-col items-start gap-3">
+          <p className="font-display text-xl font-bold">No shares yet</p>
+          <p className="text-cedar/80">Ask Sehat AI to prepare your history for a doctor. You approve it before anything is shared.</p>
+          <Link href="/agent" className="btn-primary"><i className="icon-bubble" aria-hidden="true" />Open Sehat AI</Link>
+        </div>
+      )}
       <div className="space-y-3">
         {shares?.map((s) => (
-          <div key={s.id} className="card space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold">{s.record_count} records</span>
-              <span className={`badge ${STATE_STYLE[s.state]}`}>{s.state}</span>
+          <article key={s.id} className={`card space-y-3 ${s.state === "active" ? "border-data-mist" : ""}`}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-display text-xl font-bold">{s.record_count} {s.record_count === 1 ? "paper" : "papers"} shared</h2>
+                <p className="mt-0.5 text-cedar/80">
+                  Created {when(s.created_at)} · {s.state === "active" ? "closes" : "closed"} {when(s.expires_at)}
+                </p>
+              </div>
+              <span className={`${STATE_STYLE[s.state].cls} shrink-0`}>
+                <i className={`icon-${STATE_STYLE[s.state].icon}`} aria-hidden="true" />
+                {STATE_STYLE[s.state].label}
+              </span>
             </div>
-            <div className="text-sm text-slate-600">
-              Created {new Date(s.created_at).toLocaleString()} · expires {new Date(s.expires_at).toLocaleString()}
-            </div>
-            <div className="text-sm text-slate-600">Total views: {s.views}</div>
-            <div className="flex flex-wrap gap-3 text-sm">
-              {s.explorer && <a className="text-brand underline" href={s.explorer} target="_blank" rel="noreferrer">Permission tx ↗</a>}
-              {s.revoke_explorer && <a className="text-brand underline" href={s.revoke_explorer} target="_blank" rel="noreferrer">Revocation tx ↗</a>}
+            <p className="flex items-center gap-2 text-cedar/80"><i className="icon-eye" aria-hidden="true" /><span className="num">{s.views} {s.views === 1 ? "view" : "views"}</span></p>
+            <div className="flex flex-wrap gap-4 text-sm">
+              {s.explorer && <a className="font-bold underline" href={s.explorer} target="_blank" rel="noreferrer">Permission on Avalanche</a>}
+              {s.revoke_explorer && <a className="font-bold underline" href={s.revoke_explorer} target="_blank" rel="noreferrer">Revocation on Avalanche</a>}
             </div>
             <details onToggle={(event) => void loadHistory(s.id, event.currentTarget.open)}>
-              <summary className="cursor-pointer text-sm font-semibold text-brand">Access history</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-bold"><i className="icon-notebook" aria-hidden="true" />Access history</summary>
               <div className="mt-2 space-y-2 text-sm">
-                {historyLoading[s.id] && <p className="text-slate-500">Loading access history…</p>}
-                {historyErrors[s.id] && <p className="text-red-700">{historyErrors[s.id]}</p>}
-                {histories[s.id]?.length === 0 && <p className="text-slate-500">No access events.</p>}
+                {historyLoading[s.id] && <p className="text-oyster-deep">Loading access history…</p>}
+                {historyErrors[s.id] && <p className="text-brick">{historyErrors[s.id]}</p>}
+                {histories[s.id]?.length === 0 && <p className="text-oyster-deep">No access events.</p>}
                 {histories[s.id]?.map((log, index) => (
-                  <div key={`${log.accessed_at}-${index}`} className="border-t border-slate-100 pt-2">
-                    <p>{new Date(log.accessed_at).toLocaleString()} · {log.viewer_name || "Anonymous doctor"} · {log.result ?? "unknown"}</p>
+                  <div key={`${log.accessed_at}-${index}`} className="border-t border-line pt-2">
+                    <p>{when(log.accessed_at)} · {log.viewer_name || "Anonymous doctor"} · {log.result ?? "unknown"}</p>
                     {log.tx_hash && (
                       <a
-                        className="text-brand underline"
+                        className="text-cedar underline"
                         href={`https://testnet.snowtrace.io/tx/${encodeURIComponent(log.tx_hash)}`}
                         target="_blank"
                         rel="noreferrer"
                       >
-                        View proof ↗
+                        View proof
                       </a>
                     )}
                   </div>
@@ -128,11 +142,11 @@ export default function SharePage() {
               </button>
             )}
             {s.state === "revoked" && !s.revoke_explorer && (
-              <button className="btn-secondary px-3 py-1 text-sm" disabled={busy === s.id} onClick={() => revoke(s.id)}>
+              <button className="btn-secondary min-h-10 px-4 text-sm" disabled={busy === s.id} onClick={() => revoke(s.id)}>
                 {busy === s.id ? "Checking Avalanche…" : "Record revocation on Avalanche"}
               </button>
             )}
-          </div>
+          </article>
         ))}
       </div>
     </AppShell>

@@ -49,9 +49,9 @@ export default function TimelinePage() {
   return (
     <AppShell title="Health timeline">
       <PendingDoctorEntries onAccepted={loadRecords} />
-      <div className="mb-4 grid gap-2 sm:grid-cols-3">
-        <input className="input" placeholder="Search doctor, medicine, test…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input" value={type} onChange={(e) => setType(e.target.value)}>
+      <div className="mb-8 grid gap-2 sm:grid-cols-3">
+        <input className="input" type="search" aria-label="Search your papers" placeholder="Search doctor, medicine, test…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className="input" aria-label="Type of paper" value={type} onChange={(e) => setType(e.target.value)}>
           <option value="">All types</option>
           {Object.entries(DOC_LABELS).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>
@@ -63,19 +63,23 @@ export default function TimelinePage() {
           <option value="doctor_entries">Doctor entries</option>
         </select>
       </div>
-      {error && <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {records === null && !error && <p className="text-slate-500">Loading…</p>}
-      {records && groups.length === 0 && <p className="text-slate-500">No records match.</p>}
-      <div className="space-y-6">
+      {error && <p role="alert" className="mb-4 rounded-xl border border-brick/30 bg-brick-soft p-3 text-brick">{error}</p>}
+      {records === null && !error && <p className="text-oyster-deep" role="status">Loading your papers…</p>}
+      {records && groups.length === 0 && <p className="card-quiet text-cedar/80">No papers match. Try another word or clear the filters.</p>}
+      <div className="space-y-10">
         {groups.map(([year, list]) => (
           <section key={year}>
-            <h2 className="mb-2 font-display text-lg font-bold text-brand">{year}</h2>
-            <div className="grid gap-3 border-l-2 border-teal-200 pl-4 lg:grid-cols-2">
+            <h2 className="display num mb-3 flex items-center gap-3 text-[2rem]">
+              {year}
+              <span className="h-px flex-1 bg-line" aria-hidden="true" />
+              <span className="font-sans text-sm font-bold normal-case tracking-normal text-oyster-deep">{list.length} {list.length === 1 ? "paper" : "papers"}</span>
+            </h2>
+            <div className="grid gap-3 lg:grid-cols-2">
               {list.map((r) => (
                 <RecordCard
                   key={r.id}
                   r={r}
-                  action={<button className="text-sm text-brand underline" onClick={() => openFile(r.id)}>Open original</button>}
+                  action={<button className="btn-secondary min-h-10 px-4 text-sm" onClick={() => openFile(r.id)}><i className="icon-doc" aria-hidden="true" />Open original</button>}
                 />
               ))}
             </div>

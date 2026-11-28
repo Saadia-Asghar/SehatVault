@@ -23,12 +23,12 @@ export default function CopyQuestion({ question }: { question: string }) {
         type="button"
         onClick={copy}
         aria-label={`Copy question: ${question}`}
-        className="flex w-full items-center justify-between gap-3 rounded-xl border border-teal-100 bg-white p-3 text-left text-sm text-brand-ink hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-line bg-merino px-4 py-3 text-left text-cedar transition-colors hover:border-rifle"
       >
         <span>{question}</span>
-        <span className="shrink-0 text-xs font-semibold text-brand">{copied ? "Copied" : "Tap to copy"}</span>
+        <span className={`flex shrink-0 items-center gap-1 text-sm font-bold ${copied ? "text-moss" : "text-oyster-deep"}`}><i className={copied ? "icon-check" : "icon-docs"} aria-hidden="true" />{copied ? "Copied" : "Tap to copy"}</span>
       </button>
-      {failed && <p role="alert" className="mt-2 text-xs text-red-700">Could not copy. Please select and copy the question.</p>}
+      {failed && <p role="alert" className="mt-2 text-sm text-brick">Could not copy. Please select and copy the question.</p>}
     </div>
   );
 }
