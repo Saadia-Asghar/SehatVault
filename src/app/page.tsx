@@ -3,7 +3,6 @@ import LandingAuth from "@/components/LandingAuth";
 import DemoButton from "@/components/DemoButton";
 import { Icon, Wordmark } from "@/components/ui";
 import { RotatingBadge, SampleRecord, StepFragment } from "@/components/landing";
-import GlassOrb from "@/components/GlassOrb";
 
 const steps = [
   { href: "/upload", title: "Take a photo", text: "Even messy handwriting." },
@@ -59,11 +58,11 @@ function Rise({ i, drop = false, children }: { i: number; drop?: boolean; childr
 
 function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pb-12 pt-8 sm:px-8 lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-12 lg:gap-12 lg:py-10">
+    <section aria-labelledby="hero-title" className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pb-12 pt-8 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:py-10">
       <p aria-hidden="true" className="display pointer-events-none absolute -left-6 top-1/2 hidden -translate-y-1/2 rotate-180 text-[2.6rem] text-cedar/80 [writing-mode:vertical-rl] min-[1440px]:block">
         SehatVault
       </p>
-      <div className="lg:col-span-6">
+      <div className="lg:col-span-7">
         <h1 id="hero-title" aria-label="Your medical papers, in one place." className="display text-[clamp(2.4rem,8.4vw,4.4rem)] sm:whitespace-nowrap lg:text-[clamp(3rem,4.6vw,4.4rem)]">
           <span aria-hidden="true" className="block"><Rise i={0}>Your</Rise> <Rise i={1}>medical</Rise></span>
           <span aria-hidden="true" className="flex items-center gap-3 sm:gap-5 sm:pl-[1.1em]">
@@ -82,24 +81,8 @@ function Hero() {
           <DemoButton className="btn-ghost" />
         </div>
       </div>
-      <div className="mx-auto w-full max-w-[34rem] lg:col-span-6">
-        <GlassOrb />
-      </div>
-    </section>
-  );
-}
-
-function Sample() {
-  return (
-    <section aria-label="Sample record" className="border-y border-line bg-paper">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-8 sm:py-20 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <h2 className="display text-[clamp(2rem,4.5vw,3.4rem)]">Every number has a source</h2>
-          <p className="mt-4 max-w-sm text-lg text-oyster-deep">A sample record, read by SehatVault.</p>
-        </div>
-        <div className="lg:col-span-7">
-          <SampleRecord />
-        </div>
+      <div className="lg:col-span-5">
+        <SampleRecord />
       </div>
     </section>
   );
@@ -199,7 +182,6 @@ export default function Home() {
         <SiteHeader />
         <main>
           <Hero />
-          <Sample />
           <HowItWorks />
           <Control />
           <Faq />

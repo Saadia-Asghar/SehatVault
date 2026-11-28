@@ -4,7 +4,6 @@ import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icon, Wordmark } from "@/components/ui";
-import GlassOrb from "@/components/GlassOrb";
 import {
   friendlyAuthError,
   sendPasswordReset,
@@ -179,7 +178,6 @@ function LoginForm() {
           <Wordmark />
         </Link>
         <div className="flex flex-col items-start gap-8">
-          <GlassOrb className="max-w-[22rem] self-center" />
           <p className="display text-[clamp(2.4rem,4vw,3.6rem)]">Your papers,<br />your say.</p>
         </div>
         <p className="text-sm text-oyster-deep">{NOTICE_SHORT}</p>
