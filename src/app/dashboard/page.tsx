@@ -6,6 +6,7 @@ import RecordCard from "@/components/RecordCard";
 import PendingDoctorEntries from "@/components/PendingDoctorEntries";
 import { api } from "@/lib/client";
 import type { RecordRow } from "@/lib/types";
+import Icon, { type IconName } from "@/components/Icon";
 
 type Share = { id: string; state: "active" | "expired" | "revoked"; record_count: number; views: number; expires_at: string; created_at: string };
 type ChainStatus = {
@@ -65,7 +66,7 @@ export default function Dashboard() {
     <AppShell>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold lg:text-3xl">Assalam-o-Alaikum 👋</h1>
+          <h1 className="font-display text-2xl font-extrabold lg:text-3xl">Assalam-o-Alaikum</h1>
           <p className="text-slate-600">Your medical history, organised, verified and under your control.</p>
         </div>
         <Link href="/upload" className="btn-primary hidden sm:inline-block">+ Add a document</Link>
@@ -76,16 +77,16 @@ export default function Dashboard() {
       {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon="🗂️" label="Records" value={records?.length ?? "–"} />
-        <Stat icon="⛓️" label="Verified on Avalanche" value={records ? verified : "–"} />
-        <Stat icon="🔗" label="Active shares" value={active.length} />
-        <Stat icon="👨‍⚕️" label="Doctor views" value={views} />
+        <Stat icon="folder" label="Records" value={records?.length ?? "–"} />
+        <Stat icon="chain" label="Verified on Avalanche" value={records ? verified : "–"} />
+        <Stat icon="link" label="Active shares" value={active.length} />
+        <Stat icon="doctor" label="Doctor views" value={views} />
       </div>
 
       <div className="mb-8 grid gap-3 sm:grid-cols-3">
-        <Action href="/upload" icon="📷" title="Scan a document" text="Photo or PDF, even old handwritten prescriptions." />
-        <Action href="/agent" icon="✨" title="Prepare a visit" text="Sehat AI builds a cited brief for your next doctor." />
-        <Action href="/timeline" icon="🗓️" title="See your timeline" text="Every visit, medicine and test, year by year." />
+        <Action href="/upload" icon="camera" title="Scan a document" text="Photo or PDF, even old handwritten prescriptions." />
+        <Action href="/agent" icon="sparkles" title="Prepare a visit" text="Sehat AI builds a cited brief for your next doctor." />
+        <Action href="/timeline" icon="calendar" title="See your timeline" text="Every visit, medicine and test, year by year." />
       </div>
 
       {empty ? (
@@ -145,20 +146,20 @@ export default function Dashboard() {
   );
 }
 
-function Stat({ icon, label, value }: { icon: string; label: string; value: number | string }) {
+function Stat({ icon, label, value }: { icon: IconName; label: string; value: number | string }) {
   return (
     <div className="card">
-      <div className="text-xl">{icon}</div>
+      <Icon name={icon} className="h-5 w-5 text-brand" />
       <div className="font-display text-2xl font-extrabold text-brand">{value}</div>
       <div className="text-xs text-slate-600">{label}</div>
     </div>
   );
 }
 
-function Action({ href, icon, title, text }: { href: string; icon: string; title: string; text: string }) {
+function Action({ href, icon, title, text }: { href: string; icon: IconName; title: string; text: string }) {
   return (
     <Link href={href} className="card group flex gap-3 transition hover:border-brand hover:shadow-md">
-      <span className="text-2xl">{icon}</span>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-brand"><Icon name={icon} /></span>
       <span>
         <span className="block font-semibold text-brand-ink group-hover:text-brand">{title}</span>
         <span className="text-sm text-slate-600">{text}</span>
@@ -190,9 +191,9 @@ function GetStarted({ onSamples, seeding }: { onSamples: () => void; seeding: bo
         ))}
       </ol>
       <div className="flex flex-wrap gap-3">
-        <Link href="/upload" className="btn-primary">📷 Scan your first document</Link>
+        <Link href="/upload" className="btn-primary">Scan your first document</Link>
         <button className="btn-secondary" onClick={onSamples} disabled={seeding}>
-          {seeding ? "Loading 14 sample records…" : "🧪 Load sample records"}
+          {seeding ? "Loading 14 sample records…" : "Load sample records"}
         </button>
       </div>
       <p className="text-xs text-slate-500">Sample records are fictional (2022–2026) and clearly marked. Not medical advice.</p>

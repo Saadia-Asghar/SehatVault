@@ -28,10 +28,10 @@ export default function RecordCard({ r, action }: { r: RecordRow; action?: React
       {(r.medications.length > 0 || r.lab_results.length > 0) && (
         <div className="mt-2 flex flex-wrap gap-1">
           {r.medications.map((m, i) => (
-            <span key={`m${i}`} className="badge bg-sky-50 text-sky-800">💊 {[m.name, m.dose].filter(Boolean).join(" ")}</span>
+            <span key={`m${i}`} className="badge bg-sky-50 text-sky-800">{[m.name, m.dose].filter(Boolean).join(" ")}</span>
           ))}
           {r.lab_results.map((l, i) => (
-            <span key={`l${i}`} className="badge bg-violet-50 text-violet-800">🧪 {l.test_name} {l.value ?? ""} {l.unit ?? ""}</span>
+            <span key={`l${i}`} className="badge bg-violet-50 text-violet-800">{l.test_name} {l.value ?? ""} {l.unit ?? ""}</span>
           ))}
         </div>
       )}

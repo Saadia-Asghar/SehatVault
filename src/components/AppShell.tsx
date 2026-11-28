@@ -5,13 +5,14 @@ import { useEffect, useState, type ReactNode } from "react";
 import { isDemoUser, supabase } from "@/lib/client";
 import type { Session } from "@supabase/supabase-js";
 import WalletGate, { WalletBadge, useWallet } from "@/components/WalletGate";
+import Icon from "@/components/Icon";
 
 const NAV = [
-  { href: "/dashboard", label: "Home", icon: "🏠" },
-  { href: "/upload", label: "Scan", icon: "📷" },
-  { href: "/timeline", label: "Timeline", icon: "🗂️" },
-  { href: "/agent", label: "Sehat AI", icon: "✨" },
-  { href: "/share", label: "Share", icon: "🔗" },
+  { href: "/dashboard", label: "Dashboard", icon: "home" as const },
+  { href: "/upload", label: "Scan", icon: "camera" as const },
+  { href: "/timeline", label: "Timeline", icon: "calendar" as const },
+  { href: "/agent", label: "Sehat AI", icon: "sparkles" as const },
+  { href: "/share", label: "Share", icon: "link" as const },
 ];
 
 export function Logo() {
@@ -58,7 +59,7 @@ export default function AppShell({ children, title }: { children: ReactNode; tit
     <div className="min-h-dvh">
       {/* Laptop / desktop: fixed sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-60 lg:flex-col lg:border-r lg:border-teal-100 lg:bg-white lg:px-4 lg:py-5">
-        <Link href="/dashboard" className="mb-8 block px-2">
+        <Link href="/" className="mb-8 block px-2">
           <Logo />
         </Link>
         <nav className="space-y-1">
@@ -70,7 +71,7 @@ export default function AppShell({ children, title }: { children: ReactNode; tit
                 path?.startsWith(n.href) ? "bg-teal-50 font-semibold text-brand" : "text-slate-600 hover:bg-teal-50"
               }`}
             >
-              <span className="text-lg">{n.icon}</span>
+              <Icon name={n.icon} />
               {n.label}
             </Link>
           ))}
@@ -124,7 +125,7 @@ export default function AppShell({ children, title }: { children: ReactNode; tit
               href={n.href}
               className={`flex flex-col items-center py-2 text-xs ${path?.startsWith(n.href) ? "text-brand font-semibold" : "text-slate-500"}`}
             >
-              <span className="text-lg">{n.icon}</span>
+              <Icon name={n.icon} />
               {n.label}
             </Link>
           ))}

@@ -83,7 +83,7 @@ export default function AgentPage() {
             </div>
           ),
         )}
-        {busy && <div className="card animate-pulse text-sm text-slate-600">✨ Sehat AI is working on it…</div>}
+        {busy && <div className="card animate-pulse text-sm text-slate-600">Sehat AI is working on it…</div>}
         {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         <div ref={endRef} />
       </div>

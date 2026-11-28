@@ -5,6 +5,7 @@ import AppShell from "@/components/AppShell";
 import { api } from "@/lib/client";
 import { shrinkImage } from "@/lib/image";
 import type { Extraction, Medication, LabResult } from "@/lib/gemini";
+import Icon from "@/components/Icon";
 
 type Phase = "pick" | "reading" | "review" | "saving" | "done";
 
@@ -73,7 +74,7 @@ export default function UploadPage() {
 
       {phase === "pick" && (
         <label className="card flex cursor-pointer flex-col items-center gap-3 py-10 text-center">
-          <span className="text-5xl">📷</span>
+          <Icon name="camera" className="h-12 w-12 text-brand" />
           <span className="font-semibold">Take a photo or upload a prescription, report or PDF</span>
           <span className="text-sm text-slate-500">Old handwritten prescriptions work too.</span>
           <span className="btn-primary">Choose file</span>
@@ -83,7 +84,7 @@ export default function UploadPage() {
 
       {phase === "reading" && (
         <div className="card py-10 text-center">
-          <div className="mb-2 animate-pulse text-4xl">✨</div>
+          <div className="mb-2 flex animate-pulse justify-center"><Icon name="sparkles" className="h-10 w-10 text-brand" /></div>
           <p className="font-semibold">Reading your document…</p>
           <p className="text-sm text-slate-500">Extracting doctor, date, medicines and tests.</p>
         </div>
@@ -134,7 +135,7 @@ export default function UploadPage() {
 
           <div className="card space-y-2">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold">💊 Medicines</h3>
+              <h3 className="font-semibold">Medicines</h3>
               <button
                 className="text-sm text-brand"
                 onClick={() => set("medications", [...data.medications, { name: "", dose: null, frequency: null, duration: null, uncertain: false }])}
@@ -158,7 +159,7 @@ export default function UploadPage() {
 
           <div className="card space-y-2">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold">🧪 Test results</h3>
+              <h3 className="font-semibold">Test results</h3>
               <button
                 className="text-sm text-brand"
                 onClick={() => set("lab_results", [...data.lab_results, { test_name: "", value: null, unit: null, ref_range: null }])}
@@ -190,7 +191,7 @@ export default function UploadPage() {
 
       {phase === "done" && saved && (
         <div className="card space-y-3 text-center">
-          <div className="text-5xl">✅</div>
+          <div className="flex justify-center"><Icon name="check" className="h-12 w-12 text-brand" /></div>
           <p className="font-display text-xl font-bold">Saved to your timeline</p>
           {saved.explorer ? (
             <p className="text-sm text-slate-600">

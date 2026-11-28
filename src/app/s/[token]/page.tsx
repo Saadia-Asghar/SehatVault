@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { docLabel, formatDate } from "@/lib/types";
 import { api, supabase } from "@/lib/client";
 import DoctorEntryBadge from "@/components/DoctorEntryBadge";
+import Icon from "@/components/Icon";
 
 type MedicationDraft = { name: string; dose: string; frequency: string; duration: string };
 type EntryDraft = {
@@ -188,7 +189,7 @@ export default function DoctorView() {
     return (
       <div className="mx-auto grid min-h-dvh max-w-md place-items-center px-6 text-center">
         <div className="card space-y-2">
-          <div className="text-5xl">🔒</div>
+          <div className="flex justify-center"><Icon name="lock" className="h-12 w-12 text-brand" /></div>
           <p className="font-display text-xl font-bold">{MESSAGES[view.state]}</p>
           {RETRYABLE.has(view.state) ? (
             <button className="btn-secondary" onClick={retry}>Try again</button>

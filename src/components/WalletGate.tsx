@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { FUJI, getEthereum, metamaskDeepLink, shortAddress, switchToFuji, type Eth } from "@/lib/wallet";
+import Icon from "@/components/Icon";
 
 export type WalletState = {
   eth: Eth | null | undefined; // undefined = still checking
@@ -81,7 +82,7 @@ export default function WalletGate({ wallet }: { wallet: WalletState }) {
   return (
     <div className="mx-auto grid min-h-[60dvh] max-w-md place-items-center">
       <div className="card w-full space-y-4 text-center">
-        <div className="text-5xl">🦊</div>
+        <div className="flex justify-center"><Icon name="wallet" className="h-12 w-12 text-brand" /></div>
         <h2 className="font-display text-xl font-extrabold">
           {wrongNetwork ? "Switch to Avalanche Fuji" : "Connect your wallet"}
         </h2>

@@ -1,7 +1,7 @@
 export default function DoctorEntryBadge({ explorer }: { explorer?: string | null }) {
   return (
     <div className="inline-flex flex-col items-start gap-1">
-      <span className="badge bg-emerald-50 text-emerald-800">✅ Added by verified doctor</span>
+      <span className="badge bg-emerald-50 text-emerald-800">Added by verified doctor</span>
       {explorer && (
         <details className="group relative text-xs">
           <summary className="cursor-pointer list-none font-medium text-brand underline [&::-webkit-details-marker]:hidden">

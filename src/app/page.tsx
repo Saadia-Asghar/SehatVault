@@ -1,31 +1,32 @@
 import Link from "next/link";
 import { Logo } from "@/components/AppShell";
-import RedirectIfSignedIn from "@/components/Redirector";
+import LandingAuth from "@/components/LandingAuth";
 import DemoButton from "@/components/DemoButton";
+import Icon from "@/components/Icon";
 
 const steps = [
   {
-    icon: "📷",
+    icon: "camera" as const,
     title: "Take a photo",
     text: "Snap a picture of a prescription or report. Even messy handwriting is fine.",
   },
   {
-    icon: "👀",
+    icon: "eye" as const,
     title: "Check what it found",
     text: "The app reads the page and highlights words it is unsure about. Nothing is saved until you say OK.",
   },
   {
-    icon: "🗂️",
+    icon: "folder" as const,
     title: "Your history grows",
     text: "Each paper joins one simple timeline, so it is easier to remember what happened and when.",
   },
   {
-    icon: "💬",
+    icon: "chat" as const,
     title: "Ask in plain words",
     text: "Ask questions in plain words. Answers come only from your papers, with the original shown as proof. Urdu is supported.",
   },
   {
-    icon: "🔗",
+    icon: "link" as const,
     title: "Choose what to share",
     text: "Pick the papers and how long to share them. Your doctor can open one QR code with a normal phone camera—no app or account needed. The link closes by itself.",
   },
@@ -68,7 +69,6 @@ const questions = [
 export default function Home() {
   return (
     <>
-      <RedirectIfSignedIn />
       <div className="min-h-dvh bg-brand-bg text-brand-ink">
         <header className="sticky top-0 z-20 border-b border-teal-100 bg-brand-bg/95 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -83,12 +83,7 @@ export default function Home() {
               <Link href="/demo" className="rounded-lg px-1 py-2 text-xs font-semibold text-brand hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand sm:px-2 sm:text-sm">
                 Demo guide
               </Link>
-              <Link href="/login" className="rounded-lg px-1 py-2 text-xs font-semibold text-brand hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand sm:px-2 sm:text-sm">
-                Sign in
-              </Link>
-              <Link href="/login?mode=signup" className="btn-primary whitespace-nowrap px-2 py-2 text-xs sm:px-3 sm:text-sm">
-                Get started
-              </Link>
+              <LandingAuth />
             </div>
           </div>
         </header>
@@ -169,7 +164,7 @@ export default function Home() {
               <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 {steps.map((step, index) => (
                   <li key={step.title} className="card">
-                    <span aria-hidden="true" className="text-2xl">{step.icon}</span>
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-teal-50 text-brand"><Icon name={step.icon} /></span>
                     <p className="mt-3 text-xs font-bold uppercase tracking-wide text-brand">Step {index + 1}</p>
                     <h3 className="mt-1 font-display text-lg font-bold text-brand-ink">{step.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600">{step.text}</p>
@@ -187,17 +182,17 @@ export default function Home() {
               </div>
               <ol className="grid gap-4 md:grid-cols-3">
                 <li className="rounded-2xl border border-white/15 bg-white/10 p-5">
-                  <span className="text-2xl" aria-hidden="true">📲</span>
+                  <Icon name="phone" className="h-7 w-7 text-teal-200" />
                   <h3 className="mt-3 font-display text-lg font-bold">Open and tap Share</h3>
                   <p className="mt-2 text-sm leading-relaxed text-teal-50">Choose the papers you want your doctor to see and how long the link should work.</p>
                 </li>
                 <li className="rounded-2xl border border-white/15 bg-white/10 p-5">
-                  <span className="text-2xl" aria-hidden="true">📷</span>
+                  <Icon name="camera" className="h-7 w-7 text-teal-200" />
                   <h3 className="mt-3 font-display text-lg font-bold">Your doctor scans the code</h3>
                   <p className="mt-2 text-sm leading-relaxed text-teal-50">They use the normal camera on their phone. No app to install.</p>
                 </li>
                 <li className="rounded-2xl border border-white/15 bg-white/10 p-5">
-                  <span className="text-2xl" aria-hidden="true">⏱️</span>
+                  <Icon name="clock" className="h-7 w-7 text-teal-200" />
                   <h3 className="mt-3 font-display text-lg font-bold">The link closes on time</h3>
                   <p className="mt-2 text-sm leading-relaxed text-teal-50">Your doctor can look at your history but cannot change it. Access ends when the time is up.</p>
                 </li>

@@ -191,7 +191,7 @@ function LoginForm() {
                   disabled={busy}
                   className="btn-primary w-full text-center"
                 >
-                  {demoBusy ? "Opening demo…" : "👀 Try the demo (no sign-up)"}
+                  {demoBusy ? "Opening demo…" : "Try the demo (no sign-up)"}
                 </button>
                 <p className="text-center text-xs text-slate-500">Explore with a sample patient. No email needed.</p>
               </div>
