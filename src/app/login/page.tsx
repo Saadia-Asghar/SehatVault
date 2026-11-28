@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icon, Wordmark } from "@/components/ui";
+import { DEMO_ACCOUNTS } from "@/lib/demoAccounts";
 import {
   friendlyAuthError,
   sendPasswordReset,
@@ -91,7 +92,10 @@ function LoginForm() {
       setError("Please enter a valid email address.");
       return false;
     }
-    if (mode !== "forgot" && password.length < 8) {
+    const isDemoPassword = mode === "signin" && DEMO_ACCOUNTS.some(
+      (account) => account.email.toLowerCase() === email.trim().toLowerCase() && account.password === password,
+    );
+    if (mode !== "forgot" && password.length < 8 && !isDemoPassword) {
       setError("Your password needs at least 8 characters.");
       return false;
     }
@@ -336,6 +340,35 @@ function LoginForm() {
             )}
           </p>
         </section>
+
+        {process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS === "true" && mode === "signin" && (
+          <section aria-labelledby="demo-account-heading" className="rounded-xl border border-line bg-paper p-4">
+            <h2 id="demo-account-heading" className="text-lg font-bold">Try the demo</h2>
+            <div className="mt-3 space-y-4">
+              {DEMO_ACCOUNTS.map((account) => (
+                <div key={account.email} className="space-y-2">
+                  <p className="text-sm font-semibold">{account.label}</p>
+                  <p className="break-all font-mono text-sm">Email: {account.email}</p>
+                  <p className="break-all font-mono text-sm">Password: {account.password}</p>
+                  <button
+                    type="button"
+                    className="btn-secondary w-full"
+                    onClick={() => {
+                      changeMode("signin");
+                      setEmail(account.email);
+                      setPassword(account.password);
+                    }}
+                  >
+                    Use this account
+                  </button>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-sm text-oyster-deep">
+              Shared sample account with fictional data. Please don&apos;t enter real medical information.
+            </p>
+          </section>
+        )}
 
         <p className="text-sm leading-relaxed text-oyster-deep lg:hidden">
           {NOTICE_SHORT}{" "}

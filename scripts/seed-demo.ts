@@ -48,7 +48,7 @@ export async function findUserByEmail(db: SupabaseClient, email: string): Promis
   return null;
 }
 
-export type SeedOptions = { reset: boolean; anchor: boolean };
+export type SeedOptions = { reset: boolean; anchor: boolean; profileReady?: boolean; confirmReset?: boolean };
 export type SeedResult = { userId: string; recordsLoaded: number; medicationsLoaded: number; labResultsLoaded: number };
 
 /** --reset permanently deletes data, so the email must be typed back (Supabase project shown for context). */
@@ -112,14 +112,16 @@ async function insertRecord(db: SupabaseClient, userId: string, patientId: Hex, 
 export async function seedDemo(db: SupabaseClient, user: User, email: string, options: SeedOptions): Promise<SeedResult> {
   const patientId = patientChainId(user.id);
   const displayName = "Ayesha Khan, 34 (fictional)";
-  const { error: profErr } = await db.from("profiles").upsert({ user_id: user.id, display_name: displayName, patient_chain_id: patientId }, { onConflict: "user_id" });
-  if (profErr) throw new Error(`Profile upsert failed: ${profErr.message}`);
+  if (!options.profileReady) {
+    const { error: profErr } = await db.from("profiles").upsert({ user_id: user.id, display_name: displayName, patient_chain_id: patientId }, { onConflict: "user_id" });
+    if (profErr) throw new Error(`Profile upsert failed: ${profErr.message}`);
+  }
 
   const { count, error: countErr } = await db.from("medical_records").select("id", { count: "exact", head: true }).eq("user_id", user.id);
   if (countErr) throw new Error(countErr.message);
   if (count && !options.reset) throw new Error(`This account already has ${count} records. Rerun with --reset to replace them.`);
   if (options.reset) {
-    await confirmReset(email, count ?? 0);
+    if (options.confirmReset !== false) await confirmReset(email, count ?? 0);
     await resetAccount(db, user.id);
   }
 
