@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { patientChainId, type Hex } from "./hash";
 import { HttpError, toErrorResponse } from "./errors";
 
@@ -10,6 +10,18 @@ export const admin = (): SupabaseClient =>
   });
 
 export type Ctx = { db: SupabaseClient; userId: string; patientId: Hex; email: string | null };
+
+export async function upsertUserProfile(db: SupabaseClient, user: User) {
+  const patientId = patientChainId(user.id);
+  return db.from("profiles").upsert(
+    {
+      user_id: user.id,
+      display_name: (user.user_metadata?.full_name as string | undefined) ?? user.email,
+      patient_chain_id: patientId,
+    },
+    { onConflict: "user_id", ignoreDuplicates: true },
+  );
+}
 
 const DEMO_USER_PAGE_SIZE = 200;
 const DEMO_USER_MAX_PAGES = 25;
@@ -74,15 +86,15 @@ export async function requireUser(req: Request): Promise<Ctx> {
   if (error || !data.user) throw new HttpError(401, "Session expired, please sign in again");
   const user = data.user;
   const patientId = patientChainId(user.id);
-  const { error: profileErr } = await db.from("profiles").upsert(
-    {
-      user_id: user.id,
-      display_name: (user.user_metadata?.full_name as string | undefined) ?? user.email,
-      patient_chain_id: patientId,
-    },
-    { onConflict: "user_id", ignoreDuplicates: true },
-  );
-  if (profileErr) console.error("profile upsert failed", profileErr.message);
+  const { error: profileErr } = await upsertUserProfile(db, user);
+  if (profileErr) {
+    console.error("profile upsert failed", {
+      message: profileErr.message ?? "",
+      code: profileErr.code ?? null,
+      details: profileErr.details ?? null,
+      hint: profileErr.hint ?? null,
+    });
+  }
   return { db, userId: user.id, patientId, email: user.email ?? null };
 }
 

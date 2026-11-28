@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
-import { requireUser } from "../src/lib/server";
+import { upsertUserProfile } from "../src/lib/server";
 import { DEMO_ACCOUNTS } from "../src/lib/demoAccounts";
 import { findUserByEmail, seedDemo } from "./seed-demo";
 
@@ -7,10 +7,24 @@ const BUCKET = "records";
 const SCHEMA_MESSAGE = "Run supabase/schema.sql in the Supabase SQL Editor first.";
 const REQUIRED_TABLES = ["profiles", "medical_records", "medications", "lab_results", "share_permissions"];
 
+type SupabaseErrorDetails = { message?: string; code?: string; details?: string; hint?: string };
+
 function requireEnv(name: string): string {
   const value = process.env[name]?.trim();
   if (!value) throw new Error(`Missing ${name}. Set it in .env before running npm run demo:accounts.`);
   return value;
+}
+
+function failSupabase(context: string, error: SupabaseErrorDetails): never {
+  const details = {
+    message: error.message ?? "",
+    code: error.code ?? null,
+    details: error.details ?? null,
+    hint: error.hint ?? null,
+  };
+  const formatted = JSON.stringify(details, null, 2);
+  console.error(`${context}: ${formatted}`);
+  throw new Error(`${context}: ${error.message || formatted}`);
 }
 
 function isMissingTable(error: { code?: string; message: string }): boolean {
@@ -20,17 +34,18 @@ function isMissingTable(error: { code?: string; message: string }): boolean {
 
 async function assertSchemaAndBucket(db: SupabaseClient): Promise<void> {
   for (const table of REQUIRED_TABLES) {
-    const { error } = await db.from(table).select("id", { head: true, count: "exact" }).limit(0);
+    const column = table === "profiles" ? "user_id" : "id";
+    const { error } = await db.from(table).select(column, { head: true, count: "exact" }).limit(0);
     if (error) {
       if (isMissingTable(error)) throw new Error(SCHEMA_MESSAGE);
-      throw new Error(`Could not check ${table}: ${error.message}`);
+      failSupabase(`Could not check ${table}`, error);
     }
   }
 
   const { data, error } = await db.storage.getBucket(BUCKET);
   if (error) {
     if (error.statusCode === "404" || /not found/i.test(error.message)) throw new Error(SCHEMA_MESSAGE);
-    throw new Error(`Could not check the ${BUCKET} storage bucket: ${error.message}`);
+    failSupabase(`Could not check the ${BUCKET} storage bucket`, error);
   }
   if (!data) throw new Error(SCHEMA_MESSAGE);
 }
@@ -43,7 +58,7 @@ async function createOrUpdateUser(db: SupabaseClient, email: string, password: s
       email_confirm: true,
       user_metadata: { ...existing.user_metadata, full_name: name },
     });
-    if (error) throw new Error(`Could not update ${email}: ${error.message}`);
+    if (error) failSupabase(`Could not update ${email}`, error);
     if (!data.user) throw new Error(`Supabase did not return the updated user for ${email}.`);
     return data.user;
   }
@@ -54,33 +69,28 @@ async function createOrUpdateUser(db: SupabaseClient, email: string, password: s
     email_confirm: true,
     user_metadata: { full_name: name },
   });
-  if (error) throw new Error(`Could not create ${email}: ${error.message}`);
+  if (error) failSupabase(`Could not create ${email}`, error);
   if (!data.user) throw new Error(`Supabase did not return the created user for ${email}.`);
   return data.user;
 }
 
-async function ensureProfileThroughRequireUser(db: SupabaseClient, user: User, password: string): Promise<void> {
+async function ensureProfile(db: SupabaseClient, user: User): Promise<void> {
   if (!user.email) throw new Error(`Supabase returned no email for user ${user.id}.`);
-  const { data, error } = await db.auth.signInWithPassword({ email: user.email, password });
-  if (error) throw new Error(`Could not open a session to create the profile for ${user.email}: ${error.message}`);
-  if (!data.session) throw new Error(`Supabase did not return a session for ${user.email}.`);
-
-  await requireUser(new Request("http://localhost", {
-    headers: { authorization: `Bearer ${data.session.access_token}` },
-  }));
+  const { error: upsertError } = await upsertUserProfile(db, user);
+  if (upsertError) failSupabase(`Could not create the profile for ${user.email}`, upsertError);
 
   const { data: profile, error: profileError } = await db
     .from("profiles")
     .select("user_id")
     .eq("user_id", user.id)
     .maybeSingle();
-  if (profileError) throw new Error(`Could not verify the profile for ${user.email}: ${profileError.message}`);
+  if (profileError) failSupabase(`Could not verify the profile for ${user.email}`, profileError);
   if (!profile) throw new Error(`The profile for ${user.email} was not created.`);
 }
 
 async function countRows(db: SupabaseClient, table: string, userId: string): Promise<number> {
   const { count, error } = await db.from(table).select("id", { count: "exact", head: true }).eq("user_id", userId);
-  if (error) throw new Error(`Could not count ${table}: ${error.message}`);
+  if (error) failSupabase(`Could not count ${table}`, error);
   return count ?? 0;
 }
 
@@ -89,10 +99,10 @@ async function verifyRecordFiles(db: SupabaseClient, userId: string): Promise<nu
     .from("medical_records")
     .select("file_path")
     .eq("user_id", userId);
-  if (error) throw new Error(`Could not load record file paths: ${error.message}`);
+  if (error) failSupabase("Could not load record file paths", error);
 
   const { data: files, error: listError } = await db.storage.from(BUCKET).list(userId, { limit: 1000 });
-  if (listError) throw new Error(`Could not list stored documents: ${listError.message}`);
+  if (listError) failSupabase("Could not list stored documents", listError);
   const storedPaths = new Set((files ?? []).map((file) => `${userId}/${file.name}`));
   const missingPaths = (records ?? [])
     .map((record) => record.file_path as string)
@@ -102,7 +112,8 @@ async function verifyRecordFiles(db: SupabaseClient, userId: string): Promise<nu
   const downloads = await Promise.all((records ?? []).map(async (record) => {
     const { data, error: downloadError } = await db.storage.from(BUCKET).download(record.file_path as string);
     if (downloadError || !data) {
-      throw new Error(`Could not open document ${record.file_path}: ${downloadError?.message ?? "file not found"}`);
+      if (downloadError) failSupabase(`Could not open document ${record.file_path}`, downloadError);
+      throw new Error(`Could not open document ${record.file_path}: file not found`);
     }
   }));
   return downloads.length;
@@ -119,7 +130,7 @@ async function main(): Promise<void> {
   for (const account of DEMO_ACCOUNTS) {
     const email = account.email.trim().toLowerCase();
     const user = await createOrUpdateUser(db, email, account.password, account.name);
-    await ensureProfileThroughRequireUser(db, user, account.password);
+    await ensureProfile(db, user);
     await seedDemo(db, user, email, { reset: true, anchor: false, profileReady: true, confirmReset: false });
 
     const records = await countRows(db, "medical_records", user.id);
