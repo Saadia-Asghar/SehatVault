@@ -63,7 +63,7 @@ export default function AppShell({ children, title }: { children: ReactNode; tit
     <div className="min-h-dvh">
       {/* Laptop / desktop: fixed sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-line lg:bg-paper lg:px-4 lg:py-6">
-        <Link href="/dashboard" className="mb-10 block self-start rounded-md px-2" aria-label="SehatVault home">
+        <Link href="/" className="mb-10 block self-start rounded-md px-2" aria-label="SehatVault home">
           <Logo />
         </Link>
         <nav aria-label="App navigation" className="space-y-1">

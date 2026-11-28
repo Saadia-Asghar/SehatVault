@@ -1,5 +1,5 @@
 import Link from "next/link";
-import RedirectIfSignedIn from "@/components/Redirector";
+import LandingAuth from "@/components/LandingAuth";
 import DemoButton from "@/components/DemoButton";
 import { Icon, Wordmark } from "@/components/ui";
 import { RotatingBadge, SampleRecord, StepFragment } from "@/components/landing";
@@ -40,9 +40,8 @@ function SiteHeader() {
                     <Link href="#faq" className="hover:underline">Questions</Link>
         </nav>
         <div className="flex items-center gap-0.5 sm:gap-2">
-          <Link href="/demo" className="btn-ghost hidden px-3 sm:inline-flex">Demo guide</Link>
-          <Link href="/login" className="btn-ghost whitespace-nowrap px-2 sm:px-3">Sign in</Link>
-          <Link href="/login?mode=signup" className="btn-primary min-h-11 whitespace-nowrap px-4 sm:px-5">Get started</Link>
+          <Link href="/demo" className="btn-ghost hidden px-3 lg:inline-flex">Demo guide</Link>
+          <LandingAuth />
         </div>
       </div>
     </header>
@@ -196,7 +195,6 @@ function Closing() {
 export default function Home() {
   return (
     <>
-      <RedirectIfSignedIn />
       <div className="min-h-dvh">
         <SiteHeader />
         <main>
