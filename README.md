@@ -2,7 +2,9 @@
 
 SehatVault is a health-records prototype that helps people keep prescriptions, lab reports, and visit notes together, review AI-extracted details, ask questions grounded in their own records, and share selected records with a doctor through a time-limited QR link. It is built for sample data and Avalanche Fuji; it is not medical advice.
 
-**Live demo:** `<LIVE_URL>`
+**Live demo:** https://sehat-vault.vercel.app
+
+**Pitch & hackathon track fit:** [docs/PITCH.md](docs/PITCH.md)
 
 **Fuji contract:** `<CONTRACT_ADDRESS_ON_FUJI>`
 
