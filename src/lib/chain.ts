@@ -109,8 +109,9 @@ export async function chainStatus(): Promise<ChainStatus> {
       status.deployed = !!code && code !== "0x";
     }
     status.configured = status.deployed && status.funded;
-  } catch {
-    /* leave defaults */
+  } catch (e) {
+    // Leave the defaults so the page still loads, but record why the check failed.
+    console.error("chain status check failed", e instanceof Error ? e.message : String(e));
   }
   return status;
 }
