@@ -53,6 +53,10 @@ export const demoUploadLimiter = createRateLimiter(10, HOUR);
 /** Demo-account share creation, per user. */
 export const demoShareLimiter = createRateLimiter(10, HOUR);
 /** Demo-account record deletion, per user. */
+/** Loading the 14 sample papers writes many rows and files; a few tries per hour is plenty. */
+export const sampleRecordsLimiter = createRateLimiter(3, HOUR);
+/** Public chain-status checks, per IP (responses are cached for 30 seconds anyway). */
+export const statusLimiter = createRateLimiter(60, MINUTE);
 export const demoDeleteLimiter = createRateLimiter(10, HOUR);
 
 export function requireRate(limiter: RateLimiter, key: string) {
