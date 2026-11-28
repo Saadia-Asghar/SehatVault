@@ -3,6 +3,7 @@ import { ai, MODEL } from "./gemini";
 import { TOOLS, runTool } from "./tools";
 import { loadRecords } from "./records";
 import { errorMessage, type Ctx } from "./server";
+import { citationIds, isFullyCited } from "./citations";
 
 const AGENT_SYSTEM = `You are Sehat AI, a medical RECORDS assistant for one patient.
 - Answer ONLY from tool results about this patient's own records. Immediately cite every factual claim with one or more exact record ids in the form [rec:<uuid>], using ids returned by tools. Never leave a fact uncited or invent ids. Keep citations unchanged in Urdu and Roman Urdu replies.
@@ -16,7 +17,6 @@ const AGENT_SYSTEM = `You are Sehat AI, a medical RECORDS assistant for one pati
 const NO_RECORDS_ANSWER = "I couldn't find that in your uploaded records.";
 const CITATION_FAILURE_ANSWER = "I couldn't verify sources for that answer. Please try again.";
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
-const CITATION = new RegExp(`\\[rec:(${UUID})\\]`, "gi");
 
 export type Step = { name: string; ok: boolean; summary: string };
 export type CitationSource = { id: string; date: string | null; type: string | null; doctor: string | null };
@@ -28,15 +28,6 @@ export type Approval = {
 };
 export type AgentResult = { steps: Step[]; answer: string; sources?: CitationSource[]; approval?: Approval };
 export type ChatTurn = { role: "user" | "model"; text: string };
-
-function citationIds(text: string): string[] {
-  return [...text.matchAll(new RegExp(CITATION.source, "gi"))].map((match) => match[1].toLowerCase());
-}
-
-function isCompleteCitationText(text: string): boolean {
-  const sentences = text.trim().split(/[!?؟۔]+\s*|(?<!Dr)\.\s+|\n+/iu).filter((part) => part.trim());
-  return sentences.length > 0 && sentences.every((sentence) => citationIds(sentence).length > 0);
-}
 
 function isSimpleGreeting(text: string): boolean {
   return /^(?:hi|hello|hey|salaam|salam|assalamu(?:\s+alaikum)?|assalamualaikum|السلام علیکم|وعلیکم السلام)[!.\s،]*$/iu.test(text.trim());
@@ -103,11 +94,7 @@ export async function runAgent(ctx: Ctx, message: string, history: ChatTurn[]): 
       const answer = res.text?.trim() ?? "";
       if (answer === NO_RECORDS_ANSWER || isSimpleGreeting(answer)) return { steps, answer };
       const ids = [...new Set(citationIds(answer))];
-      if (
-        isCompleteCitationText(answer) &&
-        ids.length > 0 &&
-        ids.every((id) => visibleRecordIds.has(id))
-      ) {
+      if (isFullyCited(answer, visibleRecordIds)) {
         const records = await loadRecords(ctx, ids);
         if (records.length === ids.length) {
           return {
@@ -140,13 +127,8 @@ export async function runAgent(ctx: Ctx, message: string, history: ChatTurn[]): 
       const args = (call.args ?? {}) as Record<string, unknown>;
       if (name === "request_approval") {
         const approval = await buildApproval(ctx, { ...args, brief: verifiedBrief ?? "" });
-        const briefIds = [...new Set(citationIds(approval.brief))];
-        if (
-          !verifiedBrief ||
-          !isCompleteCitationText(approval.brief) ||
-          briefIds.length === 0 ||
-          briefIds.some((id) => !approval.record_ids.some((recordId) => recordId.toLowerCase() === id))
-        ) {
+        const approvedIds = new Set(approval.record_ids.map((recordId) => recordId.toLowerCase()));
+        if (!verifiedBrief || !isFullyCited(approval.brief, approvedIds)) {
           if (citationRetryUsed) return { steps, answer: CITATION_FAILURE_ANSWER };
           citationRetryUsed = true;
           steps.push({ name, ok: false, summary: "Brief citations could not be verified" });

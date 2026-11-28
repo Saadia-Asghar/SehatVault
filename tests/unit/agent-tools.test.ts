@@ -153,6 +153,32 @@ describe("runAgent", () => {
     expect(chain.createShare).not.toHaveBeenCalled();
   });
 
+  it("accepts a realistic multi-section brief and a citation after the full stop", async () => {
+    const recordId = DEMO_IDS[4];
+    const brief = [
+      "Reason for visit",
+      `- Cardiology review of raised LDL [rec:${recordId}]`,
+      "Questions the patient may ask",
+      "- Is my cholesterol improving?",
+    ].join("\n");
+    gen
+      .mockResolvedValueOnce(callTurn("search_records", { query: "cholesterol" }))
+      .mockResolvedValueOnce(callTurn("generate_visit_brief", { specialty: "cardiologist", record_ids: [recordId] }))
+      .mockResolvedValueOnce({ text: brief })
+      .mockResolvedValueOnce(callTurn("request_approval", { record_ids: [recordId], duration_hours: 24 }));
+    const r = await runAgent(ctxWith([{ ...LIPID, id: recordId }]), "prepare for cardiologist", []);
+    expect(r.approval?.brief).toBe(brief);
+    expect(gen).toHaveBeenCalledTimes(4); // no citation retry needed
+
+    gen.mockReset();
+    gen
+      .mockResolvedValueOnce(callTurn("search_records", { query: "blood test" }))
+      .mockResolvedValueOnce({ text: `Your last lipid test was on 8 January 2024. [rec:${recordId}]`, functionCalls: [] });
+    const answer = await runAgent(ctxWith([{ ...LIPID, id: recordId }]), "When was my last blood test?", []);
+    expect(answer.sources?.map((s) => s.id)).toEqual([recordId]);
+    expect(gen).toHaveBeenCalledTimes(2);
+  });
+
   it("reports failing tools as failed steps and keeps going", async () => {
     gen.mockResolvedValueOnce(callTurn("get_record", { record_id: "missing" })).mockResolvedValueOnce({ text: "I couldn't find that in your uploaded records.", functionCalls: [] });
     const r = await runAgent(ctxWith(), "q", []);
