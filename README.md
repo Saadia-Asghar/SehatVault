@@ -74,11 +74,11 @@ Use Node.js 22 (the version used by CI) and npm.
 
    Open `http://localhost:3000`.
 
-6. To seed an existing account, run `npm run seed -- --email <ACCOUNT_EMAIL> --reset --no-anchor` for a local no-chain demo, or omit `--no-anchor` after configuring the Fuji contract and relayer. The reset requires typing the account email to confirm.
+6. To seed an existing account, run `npm run seed -- --email <ACCOUNT_EMAIL> --reset --no-anchor` for a local no-chain demo, or omit `--no-anchor` after configuring the Fuji contract and relayer. The reset requires typing the account email to confirm. `npm run demo:samples` regenerates four clearly marked PNG documents under `public/demo-samples/`.
 
 ### Optional demo account
 
-Set `DEMO_MODE=true`, `DEMO_EMAIL`, and a strong `DEMO_PASSWORD` (at least 12 characters), then run `npm run demo:create -- --no-anchor` for a local demo without chain writes. Omit `--no-anchor` to anchor the fictional records on Fuji. The script creates or updates the demo user and seeds its records; confirm the reset prompt. Set `NEXT_PUBLIC_DEMO_EMAIL` to the same email only if the UI should identify the sample account. Keep the demo password and reset key server-only.
+Set `DEMO_MODE=true`, `DEMO_EMAIL`, and a strong `DEMO_PASSWORD` (at least 12 characters) in `.env`, then run `npm run demo:create -- --no-anchor` for a local demo without chain writes. Omit `--no-anchor` to anchor the fictional records on Fuji. The script creates or updates the demo user and replaces that account's seed records after you confirm by typing its email. Set `NEXT_PUBLIC_DEMO_EMAIL` to the same email only if the UI should identify the sample account. Keep `DEMO_EMAIL` and `DEMO_PASSWORD` server-only; only the separate UI email setting is public.
 
 For Vercel, add the same required environment variables in project settings. Configure `DEMO_RESET_KEY` for manual resets and `CRON_SECRET` for the scheduled reset in `vercel.json`. Keep `DEMO_MODE` false or unset unless the demo account is ready. Demo endpoints return 404 when demo mode is off.
 

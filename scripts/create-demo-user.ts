@@ -6,13 +6,13 @@ const DISPLAY_NAME = "Ayesha Khan (Demo)";
 
 function requireEnv(name: string): string {
   const value = process.env[name];
-  if (!value?.trim()) throw new Error(`Missing ${name} in .env.local`);
+  if (!value?.trim()) throw new Error(`Missing ${name} in .env`);
   return value.trim();
 }
 
 function getPassword(): string {
   const password = process.env.DEMO_PASSWORD;
-  if (!password) throw new Error("Missing DEMO_PASSWORD in .env.local");
+  if (!password) throw new Error("Missing DEMO_PASSWORD in .env");
   if (password.length < 12) throw new Error("DEMO_PASSWORD must be at least 12 characters.");
   return password;
 }
@@ -67,11 +67,13 @@ async function main() {
   const user = await createOrUpdateUser(db, email, password);
   const result = await seedDemo(db, user, email, { reset: true, anchor });
 
-  console.log(`Demo user id: ${result.userId}`);
-  console.log(`Records loaded: ${result.recordsLoaded}`);
+  console.log(`Demo user ID: ${result.userId}`);
+  console.log(`Records: ${result.recordsLoaded}`);
+  console.log(`Medications: ${result.medicationsLoaded}`);
+  console.log(`Lab results: ${result.labResultsLoaded}`);
 }
 
 main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
+  process.exitCode = 1;
 });

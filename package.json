@@ -13,8 +13,9 @@
     "test:coverage": "vitest run --coverage",
     "contract:compile": "tsx scripts/deploy-contract.ts --compile-only",
     "contract:deploy": "node --env-file=.env.local --import tsx scripts/deploy-contract.ts",
-    "seed": "node --env-file=.env.local --import tsx scripts/seed-demo.ts",
-    "demo:create": "node --env-file=.env.local --import tsx scripts/create-demo-user.ts"
+    "seed": "node --env-file=.env --import tsx scripts/seed-demo.ts",
+    "demo:create": "node --env-file=.env --import tsx scripts/create-demo-user.ts",
+    "demo:samples": "node --import tsx scripts/generate-demo-samples.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
@@ -37,6 +38,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
+    "sharp": "^0.35.5",
     "solc": "^0.8.39",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
