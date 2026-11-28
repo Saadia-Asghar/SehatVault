@@ -83,16 +83,16 @@ export default function AppShell({ children, title }: { children: ReactNode; tit
         </nav>
         <div className="mt-auto space-y-4 px-2 text-sm">
           <WalletBadge wallet={wallet} />
-          <div className="flex items-center gap-4 border-t border-line pt-4">
-            <Link href="/" className="flex items-center gap-1.5 text-cedar/80 hover:text-cedar">
+          <div className="flex flex-col gap-2.5 border-t border-line pt-4">
+            <Link href="/" className="flex items-center gap-2 whitespace-nowrap text-cedar/80 hover:text-cedar">
               <Icon name="info" />
               About
             </Link>
-            <Link href="/privacy" className="flex items-center gap-1.5 text-cedar/80 hover:text-cedar">
+            <Link href="/privacy" className="flex items-center gap-2 whitespace-nowrap text-cedar/80 hover:text-cedar">
               <Icon name="shield" />
               Privacy
             </Link>
-            <button onClick={signOut} className="flex items-center gap-1.5 text-cedar/80 hover:text-cedar">
+            <button onClick={signOut} className="flex items-center gap-2 whitespace-nowrap text-cedar/80 hover:text-cedar">
               <Icon name="logout" />
               Sign out
             </button>
