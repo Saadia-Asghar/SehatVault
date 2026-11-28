@@ -70,7 +70,7 @@ export default function TimelinePage() {
         {groups.map(([year, list]) => (
           <section key={year}>
             <h2 className="mb-2 font-display text-lg font-bold text-brand">{year}</h2>
-            <div className="space-y-3 border-l-2 border-teal-200 pl-4">
+            <div className="grid gap-3 border-l-2 border-teal-200 pl-4 lg:grid-cols-2">
               {list.map((r) => (
                 <RecordCard
                   key={r.id}

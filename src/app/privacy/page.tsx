@@ -82,7 +82,7 @@ export default function PrivacyPage() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl">
+    <div className="mx-auto min-h-dvh max-w-3xl">
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-teal-100 bg-white/90 px-4 py-3 backdrop-blur">
         <Link href="/" aria-label="SehatVault home"><Logo /></Link>
         <Link href={signedIn ? "/dashboard" : "/login"} className="text-sm text-brand underline">

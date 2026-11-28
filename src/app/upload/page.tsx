@@ -99,7 +99,7 @@ export default function UploadPage() {
             Please check every field. Fields highlighted in amber were hard to read — correct them before saving.
           </div>
 
-          <div className="card grid grid-cols-2 gap-3">
+          <div className="card grid gap-3 sm:grid-cols-2">
             <Field label="Type">
               <select className="input" value={data.doc_type} onChange={(e) => set("doc_type", e.target.value as Extraction["doc_type"])}>
                 <option value="prescription">Prescription</option>
@@ -168,7 +168,7 @@ export default function UploadPage() {
             </div>
             {data.lab_results.length === 0 && <p className="text-sm text-slate-500">None found.</p>}
             {data.lab_results.map((l, i) => (
-              <div key={i} className="grid grid-cols-4 gap-2">
+              <div key={i} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <input className="input col-span-2" placeholder="Test" value={l.test_name} onChange={(e) => setLab(i, { test_name: e.target.value })} />
                 <input
                   className="input"

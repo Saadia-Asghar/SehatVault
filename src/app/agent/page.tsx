@@ -89,7 +89,7 @@ export default function AgentPage() {
       </div>
 
       <form
-        className="fixed inset-x-0 bottom-16 z-10 mx-auto flex max-w-2xl gap-2 bg-brand-bg px-4 py-2"
+        className="fixed inset-x-0 bottom-16 z-10 mx-auto flex max-w-5xl gap-2 bg-brand-bg px-4 py-2 sm:px-6 lg:bottom-0 lg:left-60 lg:px-10 lg:py-4"
         onSubmit={(e) => {
           e.preventDefault();
           send(input);

@@ -54,7 +54,7 @@ export default function Dashboard() {
         <h2 className="font-display text-lg font-bold">Recent records</h2>
         <Link href="/timeline" className="text-sm text-brand">See all</Link>
       </div>
-      <div className="space-y-3">
+      <div className="grid gap-3 lg:grid-cols-2">
         {records === null && !error && <p className="text-slate-500">Loading…</p>}
         {records?.length === 0 && (
           <div className="card text-center text-slate-600">
