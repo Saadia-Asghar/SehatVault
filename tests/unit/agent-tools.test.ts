@@ -25,11 +25,12 @@ const RX = {
 };
 const ALL = [LIPID2, RX, LIPID];
 const DEMO_IDS = DEMO_RECORDS.map((_, index) => `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`);
+const demoId = (id: string) => DEMO_IDS[DEMO_RECORDS.findIndex((record) => record.id === id)];
 const SEEDED_RECORDS = DEMO_RECORDS.map((record, index) => ({
   ...record,
   id: DEMO_IDS[index],
   extracted: { ...record },
-  uncertain_fields: [],
+  uncertain_fields: record.uncertain_fields,
   tx_hash: null,
   created_at: "",
   medications: record.medications.map((medication) => ({ ...medication, uncertain: false })),
@@ -64,6 +65,68 @@ describe("agent tools", () => {
   it("search_records matches keywords across fields", async () => {
     const r = (await runTool("search_records", { query: "metformin" }, ctxWith())) as { records: { id: string }[] };
     expect(r.records.map((x) => x.id)).toEqual(["r-rx"]);
+  });
+
+  it("finds both gastritis episodes with different doctors in the seed data", async () => {
+    const result = (await runTool("search_records", { query: "stomach" }, ctxWithDemo())) as {
+      records: { id: string; doctor: string; diagnosis_as_written: string | null }[];
+    };
+    const gastritis = result.records.filter((record) => /gastritis/i.test(record.diagnosis_as_written ?? ""));
+
+    expect(gastritis).toHaveLength(2);
+    expect(gastritis.map((record) => record.doctor)).toEqual([
+      "Dr. Farah Siddiqui (fictional)",
+      "Dr. Nadia Hussain (fictional)",
+    ]);
+  });
+
+  it("lists the 2025 antibiotic and identifies the latest antibiotic date", async () => {
+    const medications = (await runTool("list_medications", {
+      from: "2025-01-01",
+      to: "2025-12-31",
+    }, ctxWithDemo())) as { name: string; date: string; record_id: string }[];
+    expect(medications.some((medication) => medication.name === "Azithromycin")).toBe(true);
+
+    const allMedications = (await runTool("list_medications", {}, ctxWithDemo())) as typeof medications;
+    const antibiotics = allMedications
+      .filter((medication) => /augmentin|azithromycin/i.test(medication.name))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    expect(antibiotics[antibiotics.length - 1]).toEqual(expect.objectContaining({
+      name: "Azithromycin",
+      date: "2025-07-14",
+      record_id: demoId("demo-2025-azithromycin"),
+    }));
+  });
+
+  it("compares all three LDL values in date order from the seed data", async () => {
+    const result = (await runTool("compare_lab_results", { test_name: "LDL" }, ctxWithDemo())) as {
+      values: { value: number; date: string }[];
+      comparable: boolean;
+    };
+    expect(result.values.map((value) => [value.date, value.value])).toEqual([
+      ["2023-02-20", 148],
+      ["2024-06-12", 162],
+      ["2026-09-10", 171],
+    ]);
+    expect(result.comparable).toBe(true);
+  });
+
+  it("includes the allergy and cardiology history in a cited visit brief", async () => {
+    const allergyId = demoId("demo-2023-penicillin-sensitivity");
+    const cardiologyId = demoId("demo-2025-cardiology");
+    gen.mockResolvedValue({
+      text: `- Penicillin sensitivity with a mild rash during Augmentin is recorded [rec:${allergyId}].\n- The 2025 cardiology visit noted palpitations and a normal ECG [rec:${cardiologyId}].`,
+    });
+
+    const result = (await runTool("generate_visit_brief", {
+      specialty: "cardiologist",
+      record_ids: [allergyId, cardiologyId],
+    }, ctxWithDemo())) as { brief: string; sources: { id: string }[] };
+
+    expect(result.brief).toContain("Penicillin sensitivity");
+    expect(result.brief).toContain("normal ECG");
+    expect(result.sources.map((source) => source.id)).toEqual([allergyId, cardiologyId]);
+    expect(gen.mock.calls[0][0].contents[0].parts[0].text).toContain("palpitations");
   });
 
   it("search_records excludes pending patient entries", async () => {
@@ -187,11 +250,11 @@ describe("runAgent", () => {
   });
 
   it("retries an uncited factual answer once", async () => {
-    const id = DEMO_IDS[2];
+    const id = demoId("demo-2023-gastritis");
     gen
-      .mockResolvedValueOnce(callTurn("search_records", { query: "stomach pain" }))
-      .mockResolvedValueOnce({ text: "Dr. Farah Siddiqui treated the stomach pain in February 2023.", functionCalls: [] })
-      .mockResolvedValueOnce({ text: `Dr. Farah Siddiqui treated the stomach pain in February 2023 [rec:${id}].`, functionCalls: [] });
+      .mockResolvedValueOnce(callTurn("search_records", { query: "stomach" }))
+      .mockResolvedValueOnce({ text: "Dr. Farah Siddiqui treated the stomach pain in May 2023.", functionCalls: [] })
+      .mockResolvedValueOnce({ text: `Dr. Farah Siddiqui treated the stomach pain in May 2023 [rec:${id}].`, functionCalls: [] });
     const result = await runAgent(ctxWithDemo(), "Which doctor treated my stomach problem?", []);
     expect(result.answer).toContain(`[rec:${id}]`);
     expect(result.sources).toEqual([expect.objectContaining({ id, doctor: "Dr. Farah Siddiqui (fictional)" })]);
@@ -200,7 +263,7 @@ describe("runAgent", () => {
 
   it("rejects a factual answer that remains uncited after one retry", async () => {
     gen
-      .mockResolvedValueOnce(callTurn("search_records", { query: "stomach pain" }))
+      .mockResolvedValueOnce(callTurn("search_records", { query: "stomach" }))
       .mockResolvedValueOnce({ text: "Dr. Farah treated your stomach pain.", functionCalls: [] })
       .mockResolvedValueOnce({ text: "The visit was in February 2023.", functionCalls: [] });
     const result = await runAgent(ctxWithDemo(), "Which doctor treated my stomach problem?", []);
@@ -209,44 +272,43 @@ describe("runAgent", () => {
   });
 
   it("answers the stomach question from the demo seed with its source", async () => {
-    const id = DEMO_IDS[2];
+    const id = demoId("demo-2023-gastritis");
     gen
-      .mockResolvedValueOnce(callTurn("search_records", { query: "stomach pain" }))
-      .mockResolvedValueOnce({ text: `Dr. Farah Siddiqui treated the stomach pain in February 2023 [rec:${id}].`, functionCalls: [] });
+      .mockResolvedValueOnce(callTurn("search_records", { query: "stomach" }))
+      .mockResolvedValueOnce({ text: `Dr. Farah Siddiqui treated the stomach pain in May 2023 [rec:${id}].`, functionCalls: [] });
     const result = await runAgent(ctxWithDemo(), "Which doctor treated my stomach problem?", []);
     expect(result.answer).toContain("Dr. Farah Siddiqui");
     expect(result.sources?.map((source) => source.id)).toEqual([id]);
   });
 
   it("answers the antibiotic question from the demo seed", async () => {
-    const id = DEMO_IDS[0];
+    const id = demoId("demo-2025-azithromycin");
     gen
       .mockResolvedValueOnce(callTurn("list_medications", {}))
-      .mockResolvedValueOnce({ text: `The latest antibiotic documented is Azithromycin, prescribed on 14 March 2022 [rec:${id}].`, functionCalls: [] });
+      .mockResolvedValueOnce({ text: `The latest antibiotic documented is Azithromycin, prescribed on 14 July 2025 [rec:${id}].`, functionCalls: [] });
     const result = await runAgent(ctxWithDemo(), "When did I last take antibiotics?", []);
-    expect(result.answer).toContain("14 March 2022");
+    expect(result.answer).toContain("14 July 2025");
     expect(result.sources?.map((source) => source.id)).toEqual([id]);
   });
 
   it("answers the 2024 medicines question in Roman Urdu with citations", async () => {
-    const statinId = DEMO_IDS[5];
-    const diabetesRxId = DEMO_IDS[7];
+    const vitaminId = demoId("demo-2024-vitamin-d-prescription");
     gen
       .mockResolvedValueOnce(callTurn("list_medications", { from: "2024-01-01", to: "2024-12-31" }))
       .mockResolvedValueOnce({
-        text: `2024 mein aap ke records mein Atorvastatin aur Metformin darj hain [rec:${statinId}] [rec:${diabetesRxId}].`,
+        text: `2024 mein aap ke record mein Cholecalciferol darj hai [rec:${vitaminId}].`,
         functionCalls: [],
       });
     const result = await runAgent(ctxWithDemo(), "What medicines was I on in 2024?", []);
-    expect(result.answer).toContain("Atorvastatin aur Metformin");
-    expect(result.sources?.map((source) => source.id)).toEqual([statinId, diabetesRxId]);
+    expect(result.answer).toContain("Cholecalciferol");
+    expect(result.sources?.map((source) => source.id)).toEqual([vitaminId]);
   });
 
-  it("uses the required not-found answer for information absent from the demo seed", async () => {
+  it("uses the required not-found answer for a 2019 MRI absent from the demo seed", async () => {
     gen
-      .mockResolvedValueOnce(callTurn("search_records", { query: "blood type" }))
+      .mockResolvedValueOnce(callTurn("search_records", { query: "2019 MRI result" }))
       .mockResolvedValueOnce({ text: "I couldn't find that in your uploaded records.", functionCalls: [] });
-    const result = await runAgent(ctxWithDemo(), "What is my blood type?", []);
+    const result = await runAgent(ctxWithDemo(), "What was my 2019 MRI result?", []);
     expect(result.answer).toBe("I couldn't find that in your uploaded records.");
     expect(result.sources).toBeUndefined();
   });

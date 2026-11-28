@@ -1,11 +1,11 @@
 /**
  * Loads the fictional demo history into one SehatVault account.
  *
- *   npm run seed -- --email demo@example.com            # adds 14 records, anchors each on Fuji
+ *   npm run seed -- --email demo@example.com            # adds 18 records, anchors each on Fuji
  *   npm run seed -- --email demo@example.com --reset    # first deletes that account's records, files and shares
  *   npm run seed -- --email demo@example.com --no-anchor
  *
- * The account must have signed in with Google once. Needs .env.local with the Supabase keys and ID_SALT
+ * The account must have signed in with Google once. Needs .env with the Supabase keys and ID_SALT
  * (plus RELAYER_PRIVATE_KEY and CONTRACT_ADDRESS unless --no-anchor).
  */
 import { randomUUID } from "node:crypto";
@@ -15,7 +15,8 @@ import { fileURLToPath } from "node:url";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { commitment, patientChainId, randomHex32, sha256Hex, type Hex } from "../src/lib/hash";
 import { chain } from "../src/lib/chain";
-import { DEMO_RECORDS, renderDocumentSvg, type DemoRecord } from "./demo-data";
+import { DEMO_RECORDS, type DemoRecord } from "./demo-data";
+import { renderDocumentPng } from "./document-image";
 
 const BUCKET = "records";
 const PAGE_SIZE = 200;
@@ -32,7 +33,7 @@ function parseArgs(argv: string[]): Args {
 
 function requireEnv(name: string): string {
   const v = process.env[name];
-  if (!v) throw new Error(`Missing ${name} in .env.local`);
+  if (!v) throw new Error(`Missing ${name} in .env`);
   return v;
 }
 
@@ -48,7 +49,7 @@ export async function findUserByEmail(db: SupabaseClient, email: string): Promis
 }
 
 export type SeedOptions = { reset: boolean; anchor: boolean };
-export type SeedResult = { userId: string; recordsLoaded: number };
+export type SeedResult = { userId: string; recordsLoaded: number; medicationsLoaded: number; labResultsLoaded: number };
 
 /** --reset permanently deletes data, so the email must be typed back (Supabase project shown for context). */
 async function confirmReset(email: string, count: number) {
@@ -77,17 +78,18 @@ async function resetAccount(db: SupabaseClient, userId: string) {
 
 async function insertRecord(db: SupabaseClient, userId: string, patientId: Hex, r: DemoRecord, displayName: string, anchor: boolean) {
   const id = randomUUID();
-  const path = `${userId}/${id}.svg`;
-  const buf = Buffer.from(renderDocumentSvg(r, displayName), "utf8");
-  const { error: upErr } = await db.storage.from(BUCKET).upload(path, buf, { contentType: "image/svg+xml", upsert: false });
+  const path = `${userId}/${id}.png`;
+  const buf = await renderDocumentPng(r, displayName);
+  const fileHash = sha256Hex(buf);
+  const { error: upErr } = await db.storage.from(BUCKET).upload(path, buf, { contentType: "image/png", upsert: false });
   if (upErr) throw new Error(`Upload failed: ${upErr.message}`);
 
   const salt = randomHex32();
-  const c = commitment(sha256Hex(buf), salt);
+  const c = commitment(fileHash, salt);
   const { error } = await db.from("medical_records").insert({
     id, user_id: userId, is_seed: true, doc_type: r.doc_type, doc_date: r.doc_date, doctor: r.doctor, facility: r.facility, summary: r.summary,
-    extracted: { ...r, uncertain_fields: [] }, uncertain_fields: [], file_path: path, file_mime: "image/svg+xml",
-    file_sha256: sha256Hex(buf), record_salt: salt, commitment: c,
+    extracted: { ...r }, uncertain_fields: r.uncertain_fields, file_path: path, file_mime: "image/png",
+    file_sha256: fileHash, record_salt: salt, commitment: c,
   });
   if (error) throw new Error(`Record insert failed: ${error.message}`);
 
@@ -109,7 +111,7 @@ async function insertRecord(db: SupabaseClient, userId: string, patientId: Hex, 
 
 export async function seedDemo(db: SupabaseClient, user: User, email: string, options: SeedOptions): Promise<SeedResult> {
   const patientId = patientChainId(user.id);
-  const displayName = "Ayesha Khan (fictional)";
+  const displayName = "Ayesha Khan, 34 (fictional)";
   const { error: profErr } = await db.from("profiles").upsert({ user_id: user.id, display_name: displayName, patient_chain_id: patientId }, { onConflict: "user_id" });
   if (profErr) throw new Error(`Profile upsert failed: ${profErr.message}`);
 
@@ -125,8 +127,18 @@ export async function seedDemo(db: SupabaseClient, user: User, email: string, op
     const tx = await insertRecord(db, user.id, patientId, r, displayName, options.anchor);
     console.log(`${String(i + 1).padStart(2)}/${DEMO_RECORDS.length}  ${r.doc_date}  ${r.doc_type.padEnd(12)} ${tx ? `anchored ${tx}` : "saved"}`);
   }
-  console.log("\nDone. Keep the unclear handwritten prescription (#13) for the live upload.");
-  return { userId: user.id, recordsLoaded: DEMO_RECORDS.length };
+  const result = {
+    userId: user.id,
+    recordsLoaded: DEMO_RECORDS.length,
+    medicationsLoaded: DEMO_RECORDS.reduce((total, record) => total + record.medications.length, 0),
+    labResultsLoaded: DEMO_RECORDS.reduce((total, record) => total + record.lab_results.length, 0),
+  };
+  console.log(`\nDone. Keep the synthetic low-confidence records for the live upload.`);
+  console.log(`\nVerify for ${email} (${user.id}):`);
+  console.log(`  Records: ${result.recordsLoaded}`);
+  console.log(`  Medications: ${result.medicationsLoaded}`);
+  console.log(`  Lab results: ${result.labResultsLoaded}`);
+  return result;
 }
 
 async function main() {
