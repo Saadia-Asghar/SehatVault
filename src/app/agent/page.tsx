@@ -95,7 +95,7 @@ export default function AgentPage() {
       </div>
 
       <form
-        className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-5xl gap-2 border-t border-line bg-merino px-4 py-3 sm:px-6 lg:bottom-0 lg:left-64 lg:px-10 lg:py-4"
+        className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-5xl gap-2 border-t border-line bg-merino px-4 py-3 sm:px-6 lg:bottom-0 lg:left-56 lg:px-10 lg:py-4"
         onSubmit={(e) => {
           e.preventDefault();
           send(input);

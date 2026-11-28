@@ -26,12 +26,15 @@ const STATE_CHIP: Record<Share["state"], string> = {
   revoked: "chip border-brick/40 bg-brick-soft text-brick",
 };
 
+const DASH_TABS = ["Overview", "Health", "Sharing & proof"] as const;
+
 export default function Dashboard() {
   const [records, setRecords] = useState<RecordRow[] | null>(null);
   const [shares, setShares] = useState<Share[]>([]);
   const [chain, setChain] = useState<ChainStatus | null>(null);
   const [error, setError] = useState("");
   const [seeding, setSeeding] = useState(false);
+  const [tab, setTab] = useState<(typeof DASH_TABS)[number]>("Overview");
 
   const loadRecords = useCallback(() => {
     setError("");
@@ -103,9 +106,55 @@ export default function Dashboard() {
         <GetStarted onSamples={loadSamples} seeding={seeding} />
       ) : (
         <>
-          <section aria-labelledby="your-health" className="mt-8">
-            <h2 id="your-health" className="group-label mb-3">Your health</h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div role="tablist" aria-label="Dashboard sections" className="mt-8 flex gap-1 border-b border-line">
+            {DASH_TABS.map((t) => (
+              <button
+                key={t}
+                role="tab"
+                aria-selected={tab === t}
+                onClick={() => setTab(t)}
+                className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+                  tab === t ? "border-cedar text-cedar" : "border-transparent text-oyster-deep hover:text-cedar"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+
+          {tab === "Overview" && (
+            <div className="mt-6 space-y-8">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
+                {[
+                  ["Papers", records?.length ?? "–"],
+                  ["Verified on Avalanche", verified ?? "–"],
+                  ["Active shares", active],
+                  ["Doctor views", views],
+                ].map(([label, value]) => (
+                  <div key={label as string} className="bg-paper p-4">
+                    <dt className="text-xs text-oyster-deep">{label}</dt>
+                    <dd className="num mt-1 font-display text-2xl font-bold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <section aria-labelledby="recent">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 id="recent" className="group-label">Recent papers</h2>
+                  <Link href="/timeline" className="btn-ghost min-h-10 px-3 text-sm">
+                    See all
+                    <Icon name="arrow-right" />
+                  </Link>
+                </div>
+                <div className="grid gap-3 md:grid-cols-2">
+                  {records === null && !error && <p className="text-oyster-deep" role="status">Loading your papers…</p>}
+                  {records?.slice(0, 4).map((r) => <RecordCard key={r.id} r={r} />)}
+                </div>
+              </section>
+            </div>
+          )}
+
+          {tab === "Health" && (
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {trends.map((t) => (
                 <Stat key={t.test} icon="graph" label={t.test} value={t.latest.value} unit={t.unit}>
                   {t.points.length > 1 && (
@@ -126,44 +175,21 @@ export default function Dashboard() {
                   <p className="text-sm text-oyster-deep">No prescription yet</p>
                 )}
               </Stat>
-              <Stat icon="docs" label="Papers" value={records?.length ?? "–"}>
-                <p className="text-sm text-oyster-deep">{verified ?? "–"} verified on Avalanche</p>
-              </Stat>
-              <Stat icon="share" label="Active shares" value={active}>
-                <Link href="/share" className="text-sm font-bold underline">Manage</Link>
-              </Stat>
-              <Stat icon="eye" label="Doctor views" value={views}>
-                <p className="text-sm text-oyster-deep">Every view is logged</p>
-              </Stat>
             </div>
-          </section>
+          )}
 
-          <div className="mt-10 grid gap-8 lg:grid-cols-3">
-            <section aria-labelledby="recent" className="lg:col-span-2">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 id="recent" className="group-label">Recent papers</h2>
-                <Link href="/timeline" className="btn-ghost min-h-10 px-3 text-sm">
-                  See all
-                  <Icon name="arrow-right" />
-                </Link>
-              </div>
-              <div className="grid gap-3 md:grid-cols-2">
-                {records === null && !error && <p className="text-oyster-deep" role="status">Loading your papers…</p>}
-                {records?.slice(0, 4).map((r) => <RecordCard key={r.id} r={r} />)}
-              </div>
-            </section>
-
-            <aside className="space-y-6">
-              <section aria-labelledby="shared" className="border-t border-cedar/70 pt-4">
+          {tab === "Sharing & proof" && (
+            <div className="mt-6 grid gap-8 lg:grid-cols-2">
+              <section aria-labelledby="shared">
                 <div className="flex items-center justify-between">
                   <h2 id="shared" className="font-display text-lg font-bold">Shared with doctors</h2>
                   <Link href="/share" className="text-sm font-bold underline">Manage</Link>
                 </div>
                 {shares.length === 0 ? (
-                  <p className="mt-2 text-sm text-oyster-deep">Nothing shared yet.</p>
+                  <p className="mt-2 text-sm text-oyster-deep">Nothing shared yet. Ask Sehat AI to prepare a visit.</p>
                 ) : (
                   <ul className="mt-3 divide-y divide-line text-sm">
-                    {shares.slice(0, 4).map((s) => (
+                    {shares.slice(0, 6).map((s) => (
                       <li key={s.id} className="flex items-center justify-between gap-2 py-2">
                         <span className="num">{s.record_count} papers · {s.views} {s.views === 1 ? "view" : "views"}</span>
                         <span className={`${STATE_CHIP[s.state]} min-h-7 px-2.5 text-xs capitalize`}>{s.state}</span>
@@ -172,8 +198,7 @@ export default function Dashboard() {
                   </ul>
                 )}
               </section>
-
-              <section aria-labelledby="vault" className="border-t border-cedar/70 pt-4 text-sm">
+              <section aria-labelledby="vault" className="text-sm">
                 <h2 id="vault" className="font-display text-lg font-bold">Your vault on Avalanche</h2>
                 <p className="mt-1 text-oyster-deep">Fingerprints and share times only. No medical data on-chain.</p>
                 <ChainLine chain={chain} />
@@ -182,8 +207,8 @@ export default function Dashboard() {
                   Verify a paper
                 </Link>
               </section>
-            </aside>
-          </div>
+            </div>
+          )}
         </>
       )}
     </AppShell>

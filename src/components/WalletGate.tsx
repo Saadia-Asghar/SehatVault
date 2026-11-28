@@ -136,9 +136,8 @@ export function WalletBanner({ wallet }: { wallet: WalletState }) {
 
   return (
     <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-      <p className="max-w-2xl">
-        <b>Off-chain preview mode.</b> You can browse and add records, but nothing is secured on Avalanche and QR sharing is
-        locked. Connect MetaMask on the Fuji network to anchor records and create shares through the SehatVault contract.
+      <p>
+        <b>Preview mode.</b> Connect MetaMask on Fuji to secure papers on Avalanche and share by QR.
       </p>
       {!wallet.eth ? (
         <a href={metamaskDeepLink()} className="btn-primary whitespace-nowrap px-3 py-2 text-sm">Open in MetaMask</a>

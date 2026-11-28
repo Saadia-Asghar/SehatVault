@@ -3,7 +3,8 @@ import LandingAuth from "@/components/LandingAuth";
 import DemoButton from "@/components/DemoButton";
 import { Icon, Wordmark } from "@/components/ui";
 import { RotatingBadge, SampleRecord, StepFragment } from "@/components/landing";
-import { Audience, Impact, Problem, Solution, Technology, WhyAvalanche, RoleChooser } from "@/components/landingStory";
+import { RoleChooser } from "@/components/landingStory";
+import StoryTabs from "@/components/landingTabs";
 
 const steps = [
   { href: "/upload", title: "Take a photo", text: "Even messy handwriting." },
@@ -11,13 +12,6 @@ const steps = [
   { href: "/timeline", title: "See your history", text: "One timeline, every paper." },
   { href: "/agent", title: "Ask", text: "Answers show their source." },
   { href: "/share", title: "Share a QR", text: "It closes by itself." },
-];
-
-const controls = [
-  { icon: "hourglass", title: "Links end", text: "1 hour, 1 day or 1 week." },
-  { icon: "ban", title: "Stop anytime", text: "Revoke with one tap." },
-  { icon: "notebook", title: "Every view logged", text: "Nothing happens in secret." },
-  { icon: "check", title: "You approve", text: "The AI only suggests." },
 ];
 
 const questions = [
@@ -36,12 +30,10 @@ function SiteHeader() {
           <Wordmark compact />
         </Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-8 text-[0.95rem] md:flex">
-          <Link href="#problem" className="hover:underline">Why SehatVault</Link>
+          <Link href="#about" className="hover:underline">Why SehatVault</Link>
           <Link href="/doctor" className="hover:underline">For doctors</Link>
-          <Link href="#who" className="hover:underline">Who it is for</Link>
           <Link href="#how" className="hover:underline">How it works</Link>
-          <Link href="#avalanche" className="hover:underline">Avalanche</Link>
-                    <Link href="#faq" className="hover:underline">Questions</Link>
+          <Link href="#faq" className="hover:underline">Questions</Link>
         </nav>
         <div className="flex items-center gap-0.5 sm:gap-2">
           <Link href="/demo" className="btn-ghost hidden px-3 lg:inline-flex">Demo guide</Link>
@@ -121,29 +113,6 @@ function HowItWorks() {
   );
 }
 
-function Control() {
-  return (
-    <section aria-labelledby="control-title" className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-24">
-      <div className="grid gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <h2 id="control-title" className="display text-[clamp(2rem,4.5vw,3.4rem)]">You stay in control</h2>
-        </div>
-        <ul className="grid gap-px overflow-hidden rounded-[1.5rem] border border-line bg-line sm:grid-cols-2 lg:col-span-8">
-          {controls.map((control) => (
-            <li key={control.title} className="flex gap-4 bg-paper p-6">
-              <Icon name={control.icon} className="mt-1 text-2xl text-oyster-deep" />
-              <div>
-                <h3 className="font-display text-xl font-bold">{control.title}</h3>
-                <p className="mt-1 text-oyster-deep">{control.text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
 function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="border-t border-line bg-paper">
@@ -188,14 +157,8 @@ export default function Home() {
         <main>
           <Hero />
           <RoleChooser />
-          <Problem />
-          <Solution />
-          <Audience />
+          <StoryTabs />
           <HowItWorks />
-          <Impact />
-          <WhyAvalanche />
-          <Technology />
-          <Control />
           <Faq />
           <Closing />
         </main>

@@ -62,7 +62,7 @@ export default function AppShell({ children, title }: { children: ReactNode; tit
   return (
     <div className="min-h-dvh">
       {/* Laptop / desktop: fixed sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-line lg:bg-paper lg:px-4 lg:py-6">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-56 lg:flex-col lg:border-r lg:border-line lg:bg-paper lg:px-4 lg:py-6">
         <Link href="/" className="mb-10 block self-start rounded-md px-2" aria-label="SehatVault home">
           <Logo />
         </Link>
@@ -100,7 +100,7 @@ export default function AppShell({ children, title }: { children: ReactNode; tit
         </div>
       </aside>
 
-      <div className="pb-28 lg:pb-12 lg:pl-64">
+      <div className="pb-28 lg:pb-12 lg:pl-56">
         {/* Phone / tablet header */}
         <header className="sticky top-0 z-10 border-b border-line bg-merino lg:hidden">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
