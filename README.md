@@ -6,7 +6,7 @@ SehatVault is a health-records prototype that helps people keep prescriptions, l
 
 **Pitch & hackathon track fit:** [docs/PITCH.md](docs/PITCH.md)
 
-**Fuji contract:** `<CONTRACT_ADDRESS_ON_FUJI>`
+**Fuji contract:** [`0xb199d62194fdd16e9e5f6299adb10f2630cc2e53`](https://testnet.snowtrace.io/address/0xb199d62194fdd16e9e5f6299adb10f2630cc2e53)
 
 **Try the demo:** Open the site and click **Try the demo** (also available from the login page and the demo guide). The button appears only when the server-side demo account is enabled and provisioned. The account contains fictional sample data and may be reset.
 
